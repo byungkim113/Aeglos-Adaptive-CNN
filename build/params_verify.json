@@ -1,0 +1,31 @@
+{
+ "n": 4000,
+ "logit_mismatches": 0,
+ "decision_mismatches": 0,
+ "thr": [
+  163932,
+  116272
+ ],
+ "acc_per_exit": [
+  0.776,
+  0.836,
+  0.893
+ ],
+ "acc_adaptive": 0.888,
+ "exit_frac": [
+  0.31625,
+  0.377,
+  0.30675
+ ],
+ "cycles_per_exit": [
+  67793,
+  106260,
+  143601
+ ],
+ "cycles_full": 143601,
+ "cycles_mean": 105549.163,
+ "mhz": 100.0,
+ "latency_ms_mean": 1.05549163,
+ "fps_compute": 947.4257981562582,
+ "twin_sim_fps": 30.403684990085523
+}

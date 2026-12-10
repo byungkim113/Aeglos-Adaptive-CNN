@@ -1,0 +1,24 @@
+.venv/
+.cache/
+data/
+build/*
+!build/params.json
+!build/params_sweep.json
+!build/params_verify.json
+!build/v3b/
+build/v3b/*
+!build/v3b/params.json
+!build/teacher2/
+build/teacher2/*
+!build/teacher2/logits.npz
+!build/teacher2/teacher_stats.json
+sim/out/
+vivado/out/
+*.pyc
+__pycache__/
+*.jou
+*.log
+
+# Keep team planning and slide files local.
+/PLAN.md
+/presentation/

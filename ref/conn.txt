@@ -1,0 +1,263 @@
+Pin #   BANK             Name       Connect 1      Connect 2  Connect 3  Connect 4
+ A1    POWER  GND
+ A2           RP_GPIO4         GND             JP9(CUT)
+ A3       34  RP_GPIO17        J6              JP11(CUT)
+ A4       34  RP_GPIO27        J6              D3(BLUE)
+ A5       34  RP_GPIO22        J6
+ A6       15  RP_GPIO10        J6
+ A7       15  RP_GPIO9         J6
+ A8       15  RP_GPIO11        J6
+ A9       15  RP_GPIO5         J6
+A10       15  RP_GPIO6         J6
+A11       15  AIN33_P          J6
+A12       15  AIN33_N
+A13       15  AIN32_P          GND
+A14       15  AIN32_N
+A15       15  GND              J6              U11
+ B1    POWER  RP_GPIO2
+ B2       34  RP_GPIO3         J6              U11
+ B3       34  Not connected
+ B4       34  Not connected    J3              D9(GREEN)
+ B5       34  HDMI_RX_HPD      J6              D8(RED)
+ B6       34  RP_GPIO14        BANK15_VCCO
+ B7       15  BANK15_VCCO      GND             SW4(STOP)
+ B8       15  GND
+ B9    POWER  Not connected    J6
+B10       15  RP_GPIO13        J6
+B11       15  RP_GPIO19        J6
+B12       15  RP_GPIO26        X1
+B13       15  CLK20M
+B14       15  Not connected    J6
+B15       15  RP_GPIO21        J3
+ C1       15  HDMI_TX_EN       GND
+ C2       34  GND              BANK34_VCCO
+ C3    POWER  BANK34_VCCO
+ C4       34  Not connected    J3
+ C5       34  HDMI2_RX_HPD     P1
+ C6       34  CTRL_EN
+          15
+Pin #   BANK             Name       Connect 1      Connect 2  Connect 3  Connect 4
+                               J6
+ C7       15  RP_GPIO15        J6              SW6(RUN)
+ C8       15  RP_GPIO23        J6              SW5(START)
+ C9       15  RP_GPIO25        J6
+C10       15  RP_GPIO7         BANK15_VCCO
+C11       15  BANK15_VCCO      GND
+C12    POWER  GND              J6
+C13       15  RP_GPIO16        J6
+C14       15  RP_GPIO20
+C15       15  Not connected    J3
+ D1       34  HDMI2_TX_EN
+ D2       34  Not connected    VCC1V8
+ D3       34  Not connected
+ D4       34  Not connected    GND
+ D5       0   N90495
+ D6    POWER  GND              J6              J15            J11        LED2(WS2812B)
+ D7       15  RP_GPIO18
+ D8       15  RP_GPIO24        J6
+ D9       15  RP_GPIO8
+D10       15  RP_GPIO12        J6
+D11       15  Not connected
+D12       15  PMOD2_4          J6
+D13       15  PMOD2_8
+D14    POWER  GND              J2
+D15       15  PMOD1_1          J2
+ E1       34  HDMI2_TX_HPD     GND
+ E2       34  HDMI_TX_HPD      J1
+ E3       34  Not connected    J3
+ E4    POWER  GND              J3
+ E5       0   TCK_FPGA
+ E6       0   VCC3V3           GND
+ E7    POWER  GND              U8
+ E8    POWER  VCC1V0           VCC3V3
+ E9    POWER  GND              GND
+E10    POWER  VCC1V0           VCC1V0
+E11       15  PMOD2_3          GND
+E12       15  PMOD2_7          VCC1V0
+E13       15  PMOD1_5          J2
+                               J2
+                               J1
+Pin #   BANK             Name       Connect 1      Connect 2      Connect 3  Connect 4
+
+E14       15  PMOD1_6          J1
+E15       15  PMOD1_2          J1
+ F1       34  HDMI2_TX_CEC     J3
+ F2       34  HDMI_TX_CEC      J3
+ F3       34  Not connected
+ F4       34  Not connected    JP11(CUT)       JP12(CUT)      U1
+ F5       0   QSPI_SCK
+ F6    POWER  GND              GND
+ F7    POWER  VCC1V0
+ F8       0   XADCGND          VCC1V0
+ F9       0   N52879
+F10    POWER  GND              XADCGND
+F11       15  PMOD2_6
+F12       15  BANK15_VCCO      L7
+F13    POWER  GND
+F14       15  PMOD1_7          GND
+F15       15  PMOD1_3
+ G1       34  Not connected    J2
+ G2       34  BANK34_VCCO
+ G3    POWER  GND              BANK15_VCCO
+ G4       34  Not connected
+ G5       0   DONE             GND
+ G6    POWER  VCC1V0
+ G7    POWER  GND              J1
+ G8       0   XADCGND
+ G9       0   XADCGND          J1
+G10    POWER  VCC1V0
+G11       15  PMOD2_2          BANK34_VCCO
+G12       15  PMOD2_5          GND
+G13       15  PMOD2_1
+G14       15  PMOD1_8          VCC3V3          D1
+G15       15  PMOD1_4
+ H1       34  EXT_CLK          VCC1V0
+ H2       34  Not connected
+ H3       34  FPGA_SDA         GND
+ H4       34  FPGA_SCL
+ H5       0   CFGBVS           XADCGND
+
+                               XADCGND
+
+                               VCC1V0
+
+                               J2
+
+                               J2
+
+                               J2
+
+                               J1
+
+                               J1
+
+                               J16
+
+                               U11
+                               U11
+                               VCC3V3
+Pin #   BANK             Name       Connect 1  Connect 2  Connect 3  Connect 4
+                               GND
+ H6    POWER  GND              VCC1V0          JP10(CUT)
+ H7    POWER  VCC1V0           XADCGND
+ H8           XADCGND          XADCGND         JP11(CUT)  JP12(CUT)
+ H9       0   XADCGND          GND
+H10       0   GND
+H11    POWER  Not connected    P1
+H12       15  CTRL_R2          P1
+H13       15  CTRL_R1          IC2
+H14       15  QSPI_DQ0         JP9(CUT)
+H15       14  QSPI_DQ1
+ J1       14  Not connected    SW2
+ J2       34  Not connected    VCC1V0
+ J3       34  Not connected    GND
+ J4       34  Not connected    GND
+ J5       34  PROG             GND
+ J6       0   VCC1V0           VCC1V0
+ J7    POWER  GND
+ J8    POWER  GND              IC2
+ J9    POWER  GND              GND
+J10    POWER  VCC1V0           BANK14_VCCO
+J11    POWER  Not connected    J4
+J12       14  QSPI_DQ2
+J13       14  GND              U8
+J14    POWER  BANK14_VCCO      U7
+J15       14  HDMI2_TX_CEC_LS  GND
+ K1       14  Not connected    VCC1V0
+ K2       34  Not connected    GND
+ K3       34  Not connected    VCC1V0
+ K4       34  TDO_FPGA         GND
+ K5       0   TMS_FPGA         BANK14_VCCO
+ K6       0   GND              U1
+ K7    POWER  VCC1V0
+ K8    POWER  GND
+ K9    POWER  VCC1V0
+K10    POWER  GND
+K11    POWER  PUDC_B
+K12       14  N64980
+          14
+Pin #   BANK             Name       Connect 1    Connect 2  Connect 3  Connect 4
+                               IC2
+K13       14  QSPI_DQ3         J4
+K14       14  HDMI2_TX_HPD_LS  J4
+K15       14  HDMI_TX_CEC_LS
+ L1       34  Not connected    GND
+ L2    POWER  GND              BANK34_VCCO
+ L3       34  BANK34_VCCO      U7
+ L4       0   TDI_FPGA         VCC3V3
+ L5       0   INIT             VCC1V8
+ L6    POWER  VCC1V8           GND
+ L7    POWER  GND              VCC1V8
+ L8    POWER  VCC1V8           GND
+ L9    POWER  GND
+L10       14  Not connected    IC2
+L11       14  QSPI_CS
+L12       14  Not connected    J4
+L13       14  HDMI_TX_EN_LS    J4
+L14       14  HDMI2_TX_EN_LS   J4
+L15       14  HDMI_TX_HPD_LS
+M1        34  Not connected    SW3(DIP)
+M2        34  Not connected    SW7(DIP)
+M3        34  Not connected    SW7(DIP)
+M4        34  GPIO_DIPSW
+M5        0   MODE0            GND
+M6        0   MODE2            BANK14_VCCO
+M7        14  Not connected    J4
+M8        14  Not connected
+M9        14  Not connected    LED1(WS2812B) J7
+M10       14  Not connected
+M11    POWER  GND
+M12       14  BANK14_VCCO
+M13       14  HDMI2_RX_HPD_LS
+M14       14  Not connected
+M15       14  Not connected
+ N1       34  S7_LED0
+ N2       34  Not connected
+ N3       34  Not connected
+ N4       34  Not connected
+Pin #   BANK             Name       Connect 1  Connect 2  Connect 3  Connect 4
+                               SW7(DIP)
+ N5       0   MODE1
+ N6       14  Not connected    J4
+ N7       14  Not connected
+ N8       14  Not connected    GND
+ N9       14  Not connected    VCC3V3
+N10       14  Not connected    GND
+N11       14  Not connected    BANK14_VCCO
+N12       14  Not connected
+N13       14  HDMI_RX_HPD_LS   GND
+N14       14  Not connected    GND
+N15       14  Not connected    D6
+ P1       34  Not connected    D5
+ P2       34  Not connected    SW1
+ P3       34  Not connected
+ P4    POWER  GND              BANK14_VCCO
+ P5       0   VCC3V3           GND
+ P6       14  Not connected
+ P7       14  Not connected
+ P8    POWER  GND
+ P9       14  BANK14_VCCO
+P10       14  Not connected
+P11       14  Not connected
+P12       14  Not connected
+P13    POWER  GND
+P14       14  Not connected
+P15       14  Not connected
+ R1    POWER  GND
+ R2       34  GPIO_LED2
+ R3       34  GPIO_LED1
+ R4       34  GPIO_PSW
+ R5       14  Not connected
+ R6       14  Not connected
+ R7       14  Not connected
+ R8       14  Not connected
+ R9       14  FPGA_PULLUP
+R10       14  FPGA_PULLDOWN
+R11       14  Not connected
+Pin #   BANK             Name       Connect 1  Connect 2  Connect 3  Connect 4
+
+R12       14  Not connected    GND
+R13       14  Not connected
+R14       14  Not connected
+R15    POWER  GND
+
