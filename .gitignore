@@ -20,6 +20,9 @@ __pycache__/
 *.log
 *.dcp
 vivado/build_po*.log
+.Xil/
+clockInfo.txt
+dfx_runtime.txt
 
 # Keep team planning and slide files local.
 /PLAN.md
