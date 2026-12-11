@@ -37,6 +37,7 @@ def main():
     ap.add_argument("--sclk", default=None, help="top test: SCLK low,high times in ns, e.g. 20,20 (25 MHz)")
     ap.add_argument("--tmiso", type=int, default=0, help="top test: MISO delay back to master (ns)")
     ap.add_argument("--sclk-status", default=None, help="top test: SCLK low,high (ns) for status reads only")
+    ap.add_argument("--clkmhz", type=float, default=100.0, help="top test: core clock (MHz)")
     ap.add_argument("--tskew", type=int, default=0, help="top test: MOSI change delay after SCLK falls (ns)")
     args = ap.parse_args()
 
@@ -72,7 +73,7 @@ def main():
     extra = [f"+RSTMID={args.rstmid}"] if args.rstmid is not None else []
     if args.stress:
         extra.append("+STRESS=1")
-    extra += [f"+TMISO={args.tmiso}", f"+TSKEW={args.tskew}"] if args.top else []
+    extra += [f"+TMISO={args.tmiso}", f"+TSKEW={args.tskew}", f"+CLKH={500.0 / args.clkmhz}"] if args.top else []
     if args.sclk_status:
         lo, hi = args.sclk_status.split(",")
         extra += [f"+SLO={lo}", f"+SHI={hi}"]

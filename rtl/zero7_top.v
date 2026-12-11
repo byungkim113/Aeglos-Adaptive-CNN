@@ -1,6 +1,6 @@
-// ZERO7 top: 20 MHz -> 100 MHz MMCM, SPI0 link to Raspberry Pi 5, CNN core, LEDs.
+// ZERO7 top: 20 MHz -> CLK_MHZ (default 125 MHz) MMCM, SPI0 link to Raspberry Pi 5, CNN core, LEDs.
 //
-// SPI protocol (mode 0, MSB first, SCLK <= 25 MHz). Every transaction returns the status frame on MISO:
+// SPI protocol (mode 0, MSB first, SCLK <= CLK_MHZ/5: 25 MHz at the default 125 MHz core clock). Every transaction returns the status frame on MISO:
 //   byte 0: 0xA5   1: {bank_full[1:0], busy, overflow, 4'h0}   2: res_seq   3: {3'h0, res_exit[2:0], res_cls}  (exit 4 = retried on the mirrored image)
 //   4..7: res_cycles (LE)   8..11: res_margin (LE)   12..15: thr (LE)
 // Commands (byte 0 on MOSI):
@@ -10,7 +10,8 @@
 // GPIO25 (rp_done) toggles each time a new result is available (Pi can wait on the edge instead of polling).
 `default_nettype none
 module zero7_top #(
-    parameter MEMDIR = "rtl/gen/"
+    parameter MEMDIR = "rtl/gen/",
+    parameter real CLKOUT_DIV = 8.0   // VCO 1000 MHz / 8 = 125 MHz core clock (10.0 -> 100 MHz)
 ) (
     input  wire clk,          // 20 MHz
     input  wire rp_gpio11,    // SPI0 SCLK
@@ -22,27 +23,27 @@ module zero7_top #(
     output wire led1,
     output wire led2
 );
-    wire clk100, locked;
+    wire clkc, locked;
 `ifdef SIM
-    assign clk100 = clk;  // testbench drives 100 MHz directly
+    assign clkc = clk;  // testbench drives the core clock directly
     assign locked = 1'b1;
 `else
     wire fb, clk_unbuf;
-    MMCME2_BASE #(.CLKIN1_PERIOD(50.0), .CLKFBOUT_MULT_F(50.0), .DIVCLK_DIVIDE(1), .CLKOUT0_DIVIDE_F(10.0))
+    MMCME2_BASE #(.CLKIN1_PERIOD(50.0), .CLKFBOUT_MULT_F(50.0), .DIVCLK_DIVIDE(1), .CLKOUT0_DIVIDE_F(CLKOUT_DIV))
         mmcm (.CLKIN1(clk), .CLKFBIN(fb), .CLKFBOUT(fb), .CLKOUT0(clk_unbuf), .LOCKED(locked), .RST(1'b0),
               .PWRDWN(1'b0), .CLKOUT0B(), .CLKOUT1(), .CLKOUT1B(), .CLKOUT2(), .CLKOUT2B(), .CLKOUT3(),
               .CLKOUT3B(), .CLKOUT4(), .CLKOUT5(), .CLKOUT6(), .CLKFBOUTB());
-    BUFG bufg (.I(clk_unbuf), .O(clk100));
+    BUFG bufg (.I(clk_unbuf), .O(clkc));
 `endif
     reg [7:0] rst_cnt = 0;
     reg rst = 1'b1;
-    always @(posedge clk100) begin
+    always @(posedge clkc) begin
         if (!locked) begin rst_cnt <= 0; rst <= 1'b1; end
         else if (rst_cnt != 8'hFF) rst_cnt <= rst_cnt + 1'b1;
         else rst <= 1'b0;
     end
 
-    cnn_top #(.MEMDIR(MEMDIR)) u_top (.clk(clk100), .rst(rst), .sclk(rp_gpio11), .cs_n(rp_gpio8), .mosi(rp_gpio10),
+    cnn_top #(.MEMDIR(MEMDIR)) u_top (.clk(clkc), .rst(rst), .sclk(rp_gpio11), .cs_n(rp_gpio8), .mosi(rp_gpio10),
         .miso(rp_gpio9), .done_toggle(rp_gpio25), .led0(led0), .led1(led1), .led2(led2));
 endmodule
 

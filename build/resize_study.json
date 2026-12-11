@@ -1,0 +1,114 @@
+[
+ {
+  "method": "cv_area",
+  "crop": 1.0,
+  "full": 0.81375,
+  "adaptive": 0.80875,
+  "retried": 0.0828125
+ },
+ {
+  "method": "cv_area",
+  "crop": 0.9,
+  "full": 0.8003125,
+  "adaptive": 0.8009375,
+  "retried": 0.085625
+ },
+ {
+  "method": "cv_area",
+  "crop": 0.8,
+  "full": 0.7696875,
+  "adaptive": 0.7709375,
+  "retried": 0.094375
+ },
+ {
+  "method": "cv_linear",
+  "crop": 1.0,
+  "full": 0.731875,
+  "adaptive": 0.7390625,
+  "retried": 0.1021875
+ },
+ {
+  "method": "cv_cubic",
+  "crop": 1.0,
+  "full": 0.731875,
+  "adaptive": 0.7390625,
+  "retried": 0.1021875
+ },
+ {
+  "method": "cv_lanczos",
+  "crop": 1.0,
+  "full": 0.731875,
+  "adaptive": 0.7390625,
+  "retried": 0.1021875
+ },
+ {
+  "method": "cv_nearest",
+  "crop": 1.0,
+  "full": 0.74125,
+  "adaptive": 0.7446875,
+  "retried": 0.1040625
+ },
+ {
+  "method": "pil_bilinear",
+  "crop": 1.0,
+  "full": 0.80875,
+  "adaptive": 0.8071875,
+  "retried": 0.078125
+ },
+ {
+  "method": "pil_bicubic",
+  "crop": 1.0,
+  "full": 0.80875,
+  "adaptive": 0.805,
+  "retried": 0.081875
+ },
+ {
+  "method": "pil_bicubic",
+  "crop": 0.9,
+  "full": 0.79875,
+  "adaptive": 0.80125,
+  "retried": 0.0878125
+ },
+ {
+  "method": "pil_bicubic",
+  "crop": 0.8,
+  "full": 0.768125,
+  "adaptive": 0.7703125,
+  "retried": 0.09
+ },
+ {
+  "method": "pil_lanczos",
+  "crop": 1.0,
+  "full": 0.8103125,
+  "adaptive": 0.8053125,
+  "retried": 0.07875
+ },
+ {
+  "method": "pil_box",
+  "crop": 1.0,
+  "full": 0.8153125,
+  "adaptive": 0.8109375,
+  "retried": 0.084375
+ },
+ {
+  "method": "area_sharp",
+  "crop": 1.0,
+  "full": 0.805625,
+  "adaptive": 0.8028125,
+  "retried": 0.0859375
+ },
+ {
+  "method": "area_sharp",
+  "crop": 0.9,
+  "full": 0.8034375,
+  "adaptive": 0.805,
+  "retried": 0.0840625
+ },
+ {
+  "method": "area_sharp",
+  "crop": 0.8,
+  "full": 0.7746875,
+  "adaptive": 0.779375,
+  "retried": 0.09375
+ }
+]

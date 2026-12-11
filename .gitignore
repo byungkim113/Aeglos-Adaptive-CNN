@@ -23,6 +23,8 @@ vivado/build_po*.log
 .Xil/
 clockInfo.txt
 dfx_runtime.txt
+!build/resize_study.json
+!build/teacher_r50/teacher_stats.json
 
 # Keep team planning and slide files local.
 /PLAN.md

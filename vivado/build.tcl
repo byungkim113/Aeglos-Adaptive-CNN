@@ -16,7 +16,7 @@ read_xdc $root/constraints/zero7_cnn.xdc
 set_property include_dirs [list $root/rtl/gen] [current_fileset]
 
 synth_design -top zero7_top -part $part -include_dirs $root/rtl/gen -generic MEMDIR=$root/rtl/gen/ \
-    -flatten_hierarchy rebuilt -directive PerformanceOptimized
+    -flatten_hierarchy rebuilt -directive PerformanceOptimized -retiming
 report_utilization -file $out/synth_utilization.rpt
 report_utilization -hierarchical -file $out/synth_utilization_hier.rpt
 report_timing_summary -file $out/synth_timing.rpt

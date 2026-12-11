@@ -1,7 +1,7 @@
 Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.
 ---------------------------------------------------------------------------------------------------------------------------------------------
 | Tool Version : Vivado v.2025.2 (win64) Build 6299465 Fri Nov 14 19:35:11 GMT 2025
-| Date         : Thu Dec 10 23:46:17 2026
+| Date         : Fri Dec 11 08:03:58 2026
 | Host         : Potato2 running 64-bit major release  (build 9200)
 | Command      : report_utilization -file C:/Users/RICHAR~1/LSI_DE~1/vivado/out/synth_utilization.rpt
 | Design       : zero7_top
@@ -31,17 +31,17 @@ Table of Contents
 +----------------------------+-------+-------+------------+-----------+-------+
 |          Site Type         |  Used | Fixed | Prohibited | Available | Util% |
 +----------------------------+-------+-------+------------+-----------+-------+
-| Slice LUTs*                | 10806 |     0 |          0 |     14600 | 74.01 |
-|   LUT as Logic             | 10765 |     0 |          0 |     14600 | 73.73 |
-|   LUT as Memory            |    41 |     0 |          0 |      5000 |  0.82 |
+| Slice LUTs*                | 11332 |     0 |          0 |     14600 | 77.62 |
+|   LUT as Logic             | 11290 |     0 |          0 |     14600 | 77.33 |
+|   LUT as Memory            |    42 |     0 |          0 |      5000 |  0.84 |
 |     LUT as Distributed RAM |     0 |     0 |            |           |       |
-|     LUT as Shift Register  |    41 |     0 |            |           |       |
-| Slice Registers            |  8645 |     0 |          0 |     29200 | 29.61 |
-|   Register as Flip Flop    |  8645 |     0 |          0 |     29200 | 29.61 |
+|     LUT as Shift Register  |    42 |     0 |            |           |       |
+| Slice Registers            | 10907 |     0 |          0 |     29200 | 37.35 |
+|   Register as Flip Flop    | 10907 |     0 |          0 |     29200 | 37.35 |
 |   Register as Latch        |     0 |     0 |          0 |     29200 |  0.00 |
-| F7 Muxes                   |   154 |     0 |          0 |      7300 |  2.11 |
+| F7 Muxes                   |   153 |     0 |          0 |      7300 |  2.10 |
 | F8 Muxes                   |    72 |     0 |          0 |      3650 |  1.97 |
-| Unique Control Sets        |    73 |       |          0 |      3650 |  2.00 |
+| Unique Control Sets        |    88 |       |          0 |      3650 |  2.41 |
 +----------------------------+-------+-------+------------+-----------+-------+
 * Warning! The Final LUT count, after physical optimizations and full implementation, is typically lower. Run opt_design after synthesis, if not already completed, for a more realistic count.
 Warning! LUT value is adjusted to account for LUT combining.
@@ -63,8 +63,8 @@ Warning! For any ECO changes, please run place_design if there are unplaced inst
 | 0     |          Yes |           - |            - |
 | 0     |          Yes |           - |          Set |
 | 0     |          Yes |           - |        Reset |
-| 221   |          Yes |         Set |            - |
-| 8424  |          Yes |       Reset |            - |
+| 217   |          Yes |         Set |            - |
+| 10690 |          Yes |       Reset |            - |
 +-------+--------------+-------------+--------------+
 
 
@@ -154,29 +154,29 @@ Warning! For any ECO changes, please run place_design if there are unplaced inst
 7. Primitives
 -------------
 
-+------------+------+---------------------+
-|  Ref Name  | Used | Functional Category |
-+------------+------+---------------------+
-| FDRE       | 8424 |        Flop & Latch |
-| LUT2       | 4377 |                 LUT |
-| LUT6       | 3090 |                 LUT |
-| LUT3       | 2535 |                 LUT |
-| LUT4       | 2315 |                 LUT |
-| CARRY4     | 1822 |          CarryLogic |
-| LUT5       | 1570 |                 LUT |
-| FDSE       |  221 |        Flop & Latch |
-| MUXF7      |  154 |               MuxFx |
-| LUT1       |  129 |                 LUT |
-| DSP48E1    |   73 |    Block Arithmetic |
-| MUXF8      |   72 |               MuxFx |
-| SRL16E     |   41 |  Distributed Memory |
-| RAMB36E1   |   38 |        Block Memory |
-| OBUF       |    5 |                  IO |
-| IBUF       |    4 |                  IO |
-| RAMB18E1   |    2 |        Block Memory |
-| MMCME2_ADV |    1 |               Clock |
-| BUFG       |    1 |               Clock |
-+------------+------+---------------------+
++------------+-------+---------------------+
+|  Ref Name  |  Used | Functional Category |
++------------+-------+---------------------+
+| FDRE       | 10690 |        Flop & Latch |
+| LUT2       |  4783 |                 LUT |
+| LUT6       |  3255 |                 LUT |
+| LUT4       |  2430 |                 LUT |
+| LUT3       |  2028 |                 LUT |
+| CARRY4     |  1960 |          CarryLogic |
+| LUT5       |  1430 |                 LUT |
+| FDSE       |   217 |        Flop & Latch |
+| LUT1       |   187 |                 LUT |
+| MUXF7      |   153 |               MuxFx |
+| DSP48E1    |    73 |    Block Arithmetic |
+| MUXF8      |    72 |               MuxFx |
+| SRL16E     |    42 |  Distributed Memory |
+| RAMB36E1   |    38 |        Block Memory |
+| OBUF       |     5 |                  IO |
+| IBUF       |     4 |                  IO |
+| RAMB18E1   |     2 |        Block Memory |
+| MMCME2_ADV |     1 |               Clock |
+| BUFG       |     1 |               Clock |
++------------+-------+---------------------+
 
 
 8. Black Boxes

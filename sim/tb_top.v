@@ -2,7 +2,9 @@
 // System testbench: SPI master model (mode 0, 20 MHz) talking to zero7_top exactly like the Pi will.
 module tb_top;
     reg clk = 0;
-    always #5 clk = ~clk;  // 100 MHz (SIM bypasses MMCM)
+    real CLKH = 5.0;       // core clock half-period in ns (+CLKH=4 -> 125 MHz); SIM bypasses the MMCM
+    initial if ($value$plusargs("CLKH=%f", CLKH)) ;
+    always #(CLKH) clk = ~clk;
     reg sclk = 0, cs_n = 1, mosi = 0;
     wire miso, done_t, l0, l1, l2;
     zero7_top #(.MEMDIR("")) dut (.clk(clk), .rp_gpio11(sclk), .rp_gpio8(cs_n), .rp_gpio10(mosi), .rp_gpio9(miso),

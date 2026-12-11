@@ -7,7 +7,7 @@
   python3 zero7_cnn.py --bench 1000                  # throughput benchmark (pipelined, double-buffered)
   options: --thr T1 [T2 [T3]]  (early-exit margin thresholds, then the final head's retry threshold; omitted = keep
            FPGA defaults; 2147483647 = that decision off). Exit 4 in results = retried on the mirrored image.
-           --hz 20000000 (SPI clock)
+           --hz 25000000 (SPI clock for images; 25 MHz = 200 MHz / 8 on the Pi 5, 5 samples per bit at the 125 MHz core clock)
 
 Needs: python3-spidev, python3-opencv, python3-picamera2 (camera mode), python3-lgpio (done pin).
 Enable SPI with raspi-config (Interface Options -> SPI).
@@ -28,7 +28,7 @@ FPGA_HZ = 100e6
 
 
 class Zero7CNN:
-    def __init__(self, hz=20_000_000, bus=0, dev=0):
+    def __init__(self, hz=25_000_000, bus=0, dev=0):
         self.spi = spidev.SpiDev()
         self.spi.open(bus, dev)
         self.spi.mode = 0
@@ -154,7 +154,7 @@ def main():
     ap.add_argument("--camera", action="store_true")
     ap.add_argument("--bench", type=int)
     ap.add_argument("--thr", type=int, nargs="*", default=[])
-    ap.add_argument("--hz", type=int, default=20_000_000)
+    ap.add_argument("--hz", type=int, default=25_000_000)
     args = ap.parse_args()
     acc = Zero7CNN(args.hz)
     for k, t in enumerate(args.thr[:3]):
