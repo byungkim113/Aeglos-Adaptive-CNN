@@ -1,7 +1,7 @@
 Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.
 ---------------------------------------------------------------------------------------------------------------------------------------------
 | Tool Version : Vivado v.2025.2 (win64) Build 6299465 Fri Nov 14 19:35:11 GMT 2025
-| Date         : Thu Dec 10 19:42:45 2026
+| Date         : Thu Dec 10 23:39:45 2026
 | Host         : Potato2 running 64-bit major release  (build 9200)
 | Command      : report_utilization -hierarchical -file C:/Users/RICHAR~1/LSI_DE~1/vivado/out/synth_utilization_hier.rpt
 | Design       : zero7_top
@@ -22,11 +22,11 @@ Table of Contents
 +---------------+-----------+------------+------------+---------+------+------+--------+--------+------------+
 |    Instance   |   Module  | Total LUTs | Logic LUTs | LUTRAMs | SRLs |  FFs | RAMB36 | RAMB18 | DSP Blocks |
 +---------------+-----------+------------+------------+---------+------+------+--------+--------+------------+
-| zero7_top     |     (top) |       4391 |       4350 |       0 |   41 | 4882 |     38 |      2 |         73 |
-|   (zero7_top) |     (top) |          9 |          9 |       0 |    0 |    9 |      0 |      0 |          0 |
-|   u_top       |   cnn_top |       4382 |       4341 |       0 |   41 | 4873 |     38 |      2 |         73 |
-|     (u_top)   |   cnn_top |         17 |         17 |       0 |    0 |  342 |      0 |      0 |          0 |
-|     u_core    |  cnn_core |       4265 |       4224 |       0 |   41 | 4460 |     38 |      2 |         73 |
+| zero7_top     |     (top) |       4703 |       4662 |       0 |   41 | 5017 |     38 |      2 |         73 |
+|   (zero7_top) |     (top) |         11 |         11 |       0 |    0 |    9 |      0 |      0 |          0 |
+|   u_top       |   cnn_top |       4692 |       4651 |       0 |   41 | 5008 |     38 |      2 |         73 |
+|     (u_top)   |   cnn_top |         17 |         17 |       0 |    0 |  343 |      0 |      0 |          0 |
+|     u_core    |  cnn_core |       4575 |       4534 |       0 |   41 | 4594 |     38 |      2 |         73 |
 |     u_spi     | spi_slave |        100 |        100 |       0 |    0 |   71 |      0 |      0 |          0 |
 +---------------+-----------+------------+------------+---------+------+------+--------+--------+------------+
 

@@ -5,7 +5,8 @@
                                                      # files sit in cat/ dog/ deer/ horse/ subfolders
   python3 zero7_cnn.py --camera                      # live camera with on-screen overlay
   python3 zero7_cnn.py --bench 1000                  # throughput benchmark (pipelined, double-buffered)
-  options: --thr T1 [T2]  (margin threshold per early exit; omitted = keep FPGA defaults; 2147483647 = never exit there)
+  options: --thr T1 [T2 [T3]]  (early-exit margin thresholds, then the final head's retry threshold; omitted = keep
+           FPGA defaults; 2147483647 = that decision off). Exit 4 in results = retried on the mirrored image.
            --hz 20000000 (SPI clock)
 
 Needs: python3-spidev, python3-opencv, python3-picamera2 (camera mode), python3-lgpio (done pin).
@@ -41,7 +42,7 @@ class Zero7CNN:
         r = bytes(self.spi.xfer3([CMD_STATUS] + [0] * 15, STATUS_HZ))
         magic, flags, seq, ce, cycles, margin, thr = struct.unpack("<BBBBIii", r)
         return dict(magic=magic, bank_full=flags >> 6, busy=(flags >> 5) & 1, overflow=(flags >> 4) & 1, seq=seq,
-                    cls=ce & 3, exit=(ce >> 2) & 3, cycles=cycles, margin=margin, thr=thr)
+                    cls=ce & 3, exit=(ce >> 2) & 7, cycles=cycles, margin=margin, thr=thr)
 
     def set_thr(self, thr, exit_idx=0):
         """exit_idx 0/1/2 -> SPI commands 0x03/0x04/0x05"""

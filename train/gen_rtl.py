@@ -99,6 +99,9 @@ def main():
         thr[0] = args.thr
     elif "thr" in p:
         thr[:len(p["thr"])] = p["thr"]
+    nh_ = len(p.get("exits", [0, 0]))
+    if "retry_thr" in p:                       # final head's slot: retry on the mirrored image below this margin
+        thr[nh_ - 1] = p["retry_thr"]
 
     def fn(name, width, key):
         lines = [f"function [{width - 1}:0] {name}(input [2:0] l);", "  case (l)"]
@@ -147,7 +150,7 @@ def main():
     with open(os.path.join(args.outdir, "cnn_cfg.vh"), "w") as f:
         f.write("\n".join(v) + "\n")
     tot = sum(cg["hw"] ** 2 * cg["cogp"] * cg["cig"] * 9 for cg in cfg)
-    print(f"NL={NL} NH={NH} exits after {head_layers} WDEPTH={wbase} QDEPTH={qbase} thr={thr[:NH - 1]} "
+    print(f"NL={NL} NH={NH} exits after {head_layers} WDEPTH={wbase} QDEPTH={qbase} thr={thr[:NH - 1]} retry_thr={thr[NH - 1] if thr[NH - 1] != 0x7FFFFFFF else None} "
           f"engine MAC cycles={tot}")
 
 

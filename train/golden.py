@@ -70,23 +70,45 @@ def exits(p):
     return p.get("exits", [p.get("exit1_after", 3), len(p["layers"]) - 1])
 
 
+DISABLED = 0x7FFFFFFF        # a threshold of this value turns that decision off (early exit, or the final retry)
+
+
 def infer(p, img_u8, thr=None):
-    """img_u8: [32,32,3] or [3,32,32] uint8. thr: list of integer margin thresholds, one per early exit
-    (None = never exit early). Returns dict(cls, exit (1-based), z = list of logits of every head evaluated)."""
+    """img_u8: [32,32,3] or [3,32,32] uint8. thr: integer margin thresholds, one per head (None = never exit early).
+    thr[h] for an early head: exit there if margin >= thr[h]. thr[last] (optional): if the final head's margin is below
+    it, run the whole network again on the left-right mirrored image and add the final logits ("retry", exit NH+1).
+    Returns dict(cls, exit (1-based), z = logits of every head evaluated, heads = [(head index, z), ...])."""
     x = np.asarray(img_u8, dtype=np.int64)
     if x.shape[-1] == 3:
         x = x.transpose(2, 0, 1)
     ex = exits(p)
-    zs = []
+    nh = len(ex)
+    zs, heads = [], []
+    x0 = x
     for i, L in enumerate(p["layers"]):
         x = conv_layer(x, L)
         if i in ex:
             h = ex.index(i)
             z = head(x, p["heads"][h])
-            zs.append(z)
-            last = h == len(ex) - 1
-            if last or (thr is not None and margin(z) >= thr[h]):
-                return dict(cls=int(np.argmax(z)), exit=h + 1, z=zs)
+            zs.append(z); heads.append((h, z))
+            if h < nh - 1 and thr is not None and h < len(thr) and margin(z) >= thr[h]:
+                return dict(cls=int(np.argmax(z)), exit=h + 1, z=zs, heads=heads)
+    rt = retry_thr(thr, nh)
+    if rt is not None and margin(z) < rt:
+        xf = x0[:, :, ::-1]                          # mirror left-right; the hardware reads layer-1 input mirrored
+        for L in p["layers"]:
+            xf = conv_layer(xf, L)
+        z = z + head(xf, p["heads"][-1])             # the head unit starts from the saved logits
+        heads.append((nh - 1, z))
+        return dict(cls=int(np.argmax(z)), exit=nh + 1, z=zs, heads=heads)
+    return dict(cls=int(np.argmax(z)), exit=nh, z=zs, heads=heads)
+
+
+def retry_thr(thr, nh):
+    """the final head's slot holds the retry threshold; DISABLED (or absent) = no retry"""
+    if thr is None or len(thr) < nh or thr[nh - 1] == DISABLED:
+        return None
+    return thr[nh - 1]
 
 
 # ---------------------------------------------------------------- batched (same arithmetic, for fast evaluation)
@@ -123,6 +145,25 @@ def logits_batch(p, imgs_nhwc, bs=256):
                 Hd = p["heads"][h]
                 out[h].append(np.einsum("kc,nc->nk", Hd["w"], pool_feat(x, Hd.get("bins", 1))) + Hd["b"])
     return [np.concatenate(o) for o in out]
+
+
+def logits_flip_final(p, imgs_nhwc, bs=256):
+    """final-head logits of the left-right mirrored images (the retry pass), int64 [N,4]"""
+    return logits_batch(p, np.asarray(imgs_nhwc)[:, :, ::-1, :], bs)[-1]
+
+
+def cascade_retry(zs, zflip, thr, rt):
+    """cascade() plus the mirrored retry: images reaching the final head with margin < rt use zs[-1] + zflip.
+    exit index 0-based; len(zs) = retried."""
+    pred, ex = cascade(zs, thr)
+    if rt is None:
+        return pred, ex
+    s = np.sort(zs[-1], 1)
+    r = (ex == len(zs) - 1) & ((s[:, -1] - s[:, -2]) < rt)
+    pred = pred.copy(); ex = ex.copy()
+    pred[r] = (zs[-1] + zflip)[r].argmax(1)
+    ex[r] = len(zs)
+    return pred, ex
 
 
 def cascade(zs, thr):

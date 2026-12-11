@@ -11,7 +11,7 @@ module tb_core;
     wire [1:0] bank_full;
     wire busy;
     wire [7:0] res_seq;
-    wire [1:0] res_cls, res_exit;
+    wire [1:0] res_cls; wire [2:0] res_exit;
     wire [31:0] res_cycles;
     wire signed [31:0] res_margin;
     reg [127:0] thr;

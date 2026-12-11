@@ -100,7 +100,7 @@ def main():
     fails = 0
     for k in range(args.n):
         gr = golden.infer(p, imgs[k], thr=thr)
-        exp_heads = list(enumerate(gr["z"]))
+        exp_heads = gr["heads"]
         for hsel, z in exp_heads:
             got = heads[hi]; hi += 1
             if got[0] != hsel or got[1:] != [int(v) for v in z]:

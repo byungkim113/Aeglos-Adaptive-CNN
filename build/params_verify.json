@@ -4,28 +4,31 @@
  "decision_mismatches": 0,
  "thr": [
   163932,
-  116272
+  116272,
+  32209
  ],
  "acc_per_exit": [
   0.776,
   0.836,
   0.893
  ],
- "acc_adaptive": 0.888,
+ "acc_adaptive": 0.89225,
  "exit_frac": [
   0.31625,
   0.377,
-  0.30675
+  0.2565,
+  0.05025
  ],
  "cycles_per_exit": [
   67793,
   106260,
-  143601
+  143601,
+  282482
  ],
  "cycles_full": 143601,
- "cycles_mean": 105549.163,
+ "cycles_mean": 112527.93325,
  "mhz": 100.0,
- "latency_ms_mean": 1.05549163,
- "fps_compute": 947.4257981562582,
- "twin_sim_fps": 30.403684990085523
+ "latency_ms_mean": 1.1252793325000001,
+ "fps_compute": 888.6682365153987,
+ "twin_sim_fps": 22.20162800826367
 }

@@ -5,7 +5,7 @@ localparam NH = 3;
 localparam WDEPTH = 837;
 localparam QDEPTH = 17;
 localparam HWDEPTH = 3328;
-localparam [127:0] THR_DEFAULT = {32'd2147483647, 32'd2147483647, 32'd116272, 32'd163932};
+localparam [127:0] THR_DEFAULT = {32'd2147483647, 32'd32209, 32'd116272, 32'd163932};
 function [6:0] cfg_hw(input [2:0] l);
   case (l)
     3'd0: cfg_hw = 32;

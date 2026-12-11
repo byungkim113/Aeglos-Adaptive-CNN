@@ -9,7 +9,7 @@ module tb_top;
         .rp_gpio25(done_t), .led0(l0), .led1(l1), .led2(l2));
 
     integer N, n, a, k, STRESS;
-    reg signed [31:0] thr, thr1;
+    reg signed [31:0] thr, thr1, thr2;
     reg [23:0] imgs [0:1024*64-1];
     reg [7:0] seq, ref_ce;
     reg [7:0] st [0:15];
@@ -48,7 +48,7 @@ module tb_top;
             seq = 0;
             while (seq != want[7:0]) begin read_status; seq = st[2]; end
             if (want == 1) ref_ce = st[3];
-            $display("RES %0d cls %0d exit %0d cycles %0d margin %0d status %h", st[2], st[3][1:0], st[3][3:2],
+            $display("RES %0d cls %0d exit %0d cycles %0d margin %0d status %h", st[2], st[3][1:0], st[3][4:2],
                      {st[7], st[6], st[5], st[4]}, $signed({st[11], st[10], st[9], st[8]}), st[1]);
         end
     endtask
@@ -74,6 +74,7 @@ module tb_top;
         if (!$value$plusargs("N=%d", N)) N = 2;
         if (!$value$plusargs("THR0=%d", thr)) thr = 32'sh7fffffff;
         if (!$value$plusargs("THR1=%d", thr1)) thr1 = 32'sh7fffffff;
+        if (!$value$plusargs("THR2=%d", thr2)) thr2 = 32'sh7fffffff;   // final slot: retry threshold
         if (!$value$plusargs("STRESS=%d", STRESS)) STRESS = 0;
         if ($value$plusargs("TLO=%d", TLO)) ;
         if ($value$plusargs("THI=%d", THI)) ;
@@ -91,6 +92,10 @@ module tb_top;
         cs_n = 0; #100;
         xfer_byte(8'h04);
         for (k = 0; k < 4; k = k + 1) xfer_byte(thr1[8*k +: 8]);
+        #50 cs_n = 1; #200;
+        cs_n = 0; #100;
+        xfer_byte(8'h05);
+        for (k = 0; k < 4; k = k + 1) xfer_byte(thr2[8*k +: 8]);
         #50 cs_n = 1; #200;
         read_status;
         if (st[0] !== 8'hA5) begin $display("FAIL bad magic %h", st[0]); $finish; end

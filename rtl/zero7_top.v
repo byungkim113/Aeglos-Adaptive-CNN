@@ -1,11 +1,11 @@
 // ZERO7 top: 20 MHz -> 100 MHz MMCM, SPI0 link to Raspberry Pi 5, CNN core, LEDs.
 //
 // SPI protocol (mode 0, MSB first, SCLK <= 25 MHz). Every transaction returns the status frame on MISO:
-//   byte 0: 0xA5   1: {bank_full[1:0], busy, overflow, 4'h0}   2: res_seq   3: {4'h0, res_exit, res_cls}
+//   byte 0: 0xA5   1: {bank_full[1:0], busy, overflow, 4'h0}   2: res_seq   3: {3'h0, res_exit[2:0], res_cls}  (exit 4 = retried on the mirrored image)
 //   4..7: res_cycles (LE)   8..11: res_margin (LE)   12..15: thr (LE)
 // Commands (byte 0 on MOSI):
 //   0x01 IMG : 3072 bytes RGBRGB... row-major 32x32. Committed at CS rise if complete; dropped if bank busy.
-//   0x03 THR : 4 bytes LE margin threshold for exit 1 (0x7FFFFFFF disables that exit); 0x04 / 0x05 = exits 2 / 3
+//   0x03 THR : 4 bytes LE margin threshold for exit 1 (0x7FFFFFFF disables that exit); 0x04 = exit 2; 0x05 = final head: retry on the mirrored image if its margin is below this
 //   other    : status read only
 // GPIO25 (rp_done) toggles each time a new result is available (Pi can wait on the edge instead of polling).
 `default_nettype none
@@ -65,7 +65,7 @@ module cnn_top #(
     reg img_we, img_bank, img_commit;
     reg [9:0] img_addr; reg [23:0] img_data;
     wire [1:0] bank_full; wire busy;
-    wire [7:0] res_seq; wire [1:0] res_cls, res_exit; wire [31:0] res_cycles; wire signed [31:0] res_margin;
+    wire [7:0] res_seq; wire [1:0] res_cls; wire [2:0] res_exit; wire [31:0] res_cycles; wire signed [31:0] res_margin;
     reg [127:0] thr;
 
     cnn_core #(.MEMDIR(MEMDIR)) u_core (.clk(clk), .rst(rst), .img_we(img_we), .img_bank(img_bank),
@@ -125,7 +125,7 @@ module cnn_top #(
     // ---------------- status frame (snapshot at CS fall)
     reg [127:0] frame;
     always @(posedge clk) if (cs_fall || !cs_active)
-        frame <= {thr[31:0], res_margin, res_cycles, {4'h0, res_exit, res_cls}, res_seq,
+        frame <= {thr[31:0], res_margin, res_cycles, {3'h0, res_exit, res_cls}, res_seq,
                   {bank_full, busy, overflow, 4'h0}, 8'hA5};
     always @(*) tx_byte = (tx_idx < 16) ? frame[8*tx_idx[3:0] +: 8] : 8'h00;
 

@@ -24,7 +24,7 @@ module cnn_core #(
     output wire        busy,
     output reg  [7:0]  res_seq,
     output reg  [1:0]  res_cls,
-    output reg  [1:0]  res_exit,
+    output reg  [2:0]  res_exit,       // 1..NH = exit taken; NH+1 = final head retried on the mirrored image
     output reg  [31:0] res_cycles,
     output reg  signed [31:0] res_margin,
     output reg  [511:0] res_z           // logits of head h at [128h+:128] = {z3,z2,z1,z0} (heads evaluated this frame)
@@ -57,6 +57,8 @@ module cnn_core #(
     reg [2:0]  st;
     reg [2:0]  layer;
     reg        rd_bank;
+    reg        flip;                   // retry pass: layer 1 reads the input image mirrored left-right
+    reg [127:0] zsave;                 // final-head logits of the first pass, {z3,z2,z1,z0}
     reg [31:0] cycles;
     reg        eng_start;
     wire       eng_done;
@@ -99,7 +101,9 @@ module cnn_core #(
     wire signed [7:0] iy = $signed({1'b0, yy}) + $signed({6'b0, ky}) - 8'sd1;
     wire signed [7:0] ix = $signed({1'b0, xx}) + $signed({6'b0, kx}) - 8'sd1;
     wire pad = (iy < 0) || (ix < 0) || (iy >= $signed({1'b0, c_hw})) || (ix >= $signed({1'b0, c_hw}));
-    wire [10:0] pix_in  = (iy[5:0] << c_lg_hw) | ix[5:0];
+    // mirrored read for the retry pass (layer 1 only; zero padding is symmetric, so pad is unchanged)
+    wire signed [7:0] ixm = (flip && layer == 3'd0) ? ($signed({1'b0, c_hw}) - 8'sd1 - ix) : ix;
+    wire [10:0] pix_in  = (iy[5:0] << c_lg_hw) | ixm[5:0];
     wire [10:0] a_raddr = (pix_in << c_lg_cig) | icg;
     wire [10:0] w_raddr = c_wbase + ((ocg * c_cig + icg) * 9) + tap;
     wire [10:0] pix_out = (py << (c_lg_hw - c_pool)) | px;
@@ -359,7 +363,8 @@ module cnn_core #(
                 h_lgho <= hcfg_lgho(head_sel); h_lgb <= hcfg_lgb(head_sel);
                 h_nw <= 11'd1 << (2 * (hcfg_lgho(head_sel) - hcfg_lgb(head_sel)) + hcfg_lgcg(head_sel));
                 for (j = 0; j < 64; j = j + 1) g[j] <= 0;
-                for (j = 0; j < 4; j = j + 1) z[j] <= head_bias(head_sel, j[1:0]);
+                for (j = 0; j < 4; j = j + 1)              // retry pass: final head starts from the saved logits
+                    z[j] <= head_bias(head_sel, j[1:0]) + (flip ? $signed(zsave[32*j +: 32]) : 32'sd0);
             end
             H_SUM: begin
                 // issue reads; data returns 1 cycle later on act2 (registered read)
@@ -423,26 +428,31 @@ module cnn_core #(
         eng_start <= 1'b0; head_start <= 1'b0;
         if (img_commit) bank_full[img_bank] <= 1'b1;
         if (rst) begin
-            st <= S_IDLE; rd_bank <= 0; bank_full <= 2'b00; res_seq <= 0; layer <= 0;
+            st <= S_IDLE; rd_bank <= 0; bank_full <= 2'b00; res_seq <= 0; layer <= 0; flip <= 1'b0;
             res_cls <= 0; res_exit <= 0; res_cycles <= 0; res_margin <= 0;
         end else begin
             if (st != S_IDLE) cycles <= cycles + 1'b1;
             case (st)
                 S_IDLE: if (bank_full[rd_bank]) begin
-                    layer <= 0; cycles <= 0; st <= S_LAYER; eng_start <= 1'b1; thr_f <= thr;
+                    layer <= 0; cycles <= 0; st <= S_LAYER; eng_start <= 1'b1; thr_f <= thr; flip <= 1'b0;
                 end
                 S_LAYER: if (eng_done) begin
-                    if (layer == 0) begin bank_full[rd_bank] <= 1'b0; rd_bank <= ~rd_bank; end
-                    if (exit_here[2]) begin head_sel <= exit_here[1:0]; head_start <= 1'b1; st <= S_HEAD; end
-                    else begin layer <= layer + 1'b1; eng_start <= 1'b1; end
+                    // early heads are skipped on the retry pass; only the final head runs
+                    if (exit_here[2] && !(flip && exit_here[1:0] != NH - 1)) begin
+                        head_sel <= exit_here[1:0]; head_start <= 1'b1; st <= S_HEAD;
+                    end else begin layer <= layer + 1'b1; eng_start <= 1'b1; end
                 end
                 S_HEAD: if (head_done) begin
                     if (head_sel != NH - 1 && head_margin < head_thr) begin
                         layer <= layer + 1'b1; eng_start <= 1'b1; st <= S_LAYER;
+                    end else if (head_sel == NH - 1 && !flip && head_thr != 32'sh7FFFFFFF && head_margin < head_thr) begin
+                        zsave <= {z[3], z[2], z[1], z[0]};      // not confident even at full depth: look again, mirrored
+                        flip <= 1'b1; layer <= 0; eng_start <= 1'b1; st <= S_LAYER;
                     end else begin
-                        res_cls <= head_cls; res_exit <= head_sel + 2'd1;
+                        res_cls <= head_cls; res_exit <= flip ? NH + 1 : head_sel + 1;
                         res_margin <= head_margin; res_cycles <= cycles + 1'b1;
                         res_seq <= res_seq + 1'b1; st <= S_IDLE;
+                        bank_full[rd_bank] <= 1'b0; rd_bank <= ~rd_bank;   // input bank held until the frame is done
                     end
                 end
                 default: st <= S_IDLE;

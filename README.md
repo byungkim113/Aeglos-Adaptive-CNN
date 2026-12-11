@@ -1,7 +1,8 @@
 # ZERO7 adaptive-exit CNN: LSI Design Contest 2027, Class 1 Level 3
 
 A bit-exact int8 CNN accelerator for cat / dog / deer / horse (32×32) on the Spartan-7 XC7S25 (ZERO7 HAT on a
-Raspberry Pi 5), with confidence-gated early exits after layers 3, 4 and 6 (spatial-bin heads).
+Raspberry Pi 5), with confidence-gated early exits after layers 3, 4 and 6 (spatial-bin heads) and a mirrored retry for images
+that are still uncertain at the end (exit 4).
 
 ```
 train/   qcnn.py (model + QAT + integer export), train.py, golden.py (bit-exact reference), gen_rtl.py
@@ -17,6 +18,7 @@ ref/     organiser files (sample xdc/verilog/python, ZERO7 guides)
 .venv/Scripts/python train/teacher.py --out build/teacher2          # ResNet-18 teacher logits (held-out calib split)
 .venv/Scripts/python train/train.py --epochs 60 --qat-epochs 15 --extra cinic,stl --kd build/teacher2/logits.npz --out build/v3/params.json
 .venv/Scripts/python train/attach_heads.py --params build/v3b/params.json --exits 2:4,3:2,5:1     --kd build/teacher2/logits.npz --out build/params.json             # exit heads on the frozen integer trunk
+.venv/Scripts/python train/calib_retry.py                            # mirrored-retry threshold (held-out split)
 .venv/Scripts/python train/eval_robust.py                            # CIFAR-4 + STL-10 (benchmark only) accuracy
 .venv/Scripts/python train/gen_rtl.py                                # ROMs + layer table -> rtl/gen
 # 2. generate ROMs + layer table, then check RTL against golden (Icarus from OSS CAD Suite in ~/tools)
