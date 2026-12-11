@@ -25,6 +25,8 @@ clockInfo.txt
 dfx_runtime.txt
 !build/resize_study.json
 !build/teacher_r50/teacher_stats.json
+!build/teacher_r50/teacher_stats.json
+tight_setup_hold_pins.txt
 
 # Keep team planning and slide files local.
 /PLAN.md

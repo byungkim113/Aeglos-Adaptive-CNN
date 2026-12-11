@@ -344,6 +344,8 @@ module cnn_core #(
     reg [1:0]  best_i;
     reg signed [31:0] best, second;
     reg [2:0]  a_cnt;
+    reg        a_ph;                   // argmax: 0 = latch candidate z[a_cnt], 1 = compare it (no index mux + compare in one cycle)
+    reg signed [31:0] zc;
     integer j;
     always @(posedge clk) begin
         h_v1 <= 1'b0; fr_v <= 1'b0;
@@ -389,7 +391,7 @@ module cnn_core #(
                     f_cnt <= f_cnt + 1'b1;
                 end else if (!fr_v && !f_pv) begin
                     if (h_bin == (4'd1 << (2 * h_lgb)) - 4'd1) begin
-                        hs <= H_ARG; a_cnt <= 1; best <= z[0]; best_i <= 0; second <= 32'sh80000000;
+                        hs <= H_ARG; a_cnt <= 1; a_ph <= 1'b0; best <= z[0]; best_i <= 0; second <= 32'sh80000000;
                     end else begin                          // next bin
                         h_bin <= h_bin + 1'b1; h_cnt <= 0; hs <= H_SUM;
                         h_raddr <= h_nb; h_rowst <= h_nb; h_binst <= h_nb; h_wr <= 0;
@@ -400,9 +402,13 @@ module cnn_core #(
             end
             H_ARG: begin
                 if (a_cnt < 4) begin
-                    if (z[a_cnt[1:0]] > best) begin second <= best; best <= z[a_cnt[1:0]]; best_i <= a_cnt[1:0]; end
-                    else if (z[a_cnt[1:0]] > second) second <= z[a_cnt[1:0]];
-                    a_cnt <= a_cnt + 1'b1;
+                    if (!a_ph) begin
+                        zc <= z[a_cnt[1:0]]; a_ph <= 1'b1;
+                    end else begin
+                        if (zc > best) begin second <= best; best <= zc; best_i <= a_cnt[1:0]; end
+                        else if (zc > second) second <= zc;
+                        a_cnt <= a_cnt + 1'b1; a_ph <= 1'b0;
+                    end
                 end else hs <= H_MRG;
             end
             H_MRG: begin h_margin <= best - second; hs <= H_W; end   // registered margin, then compared (H_W)

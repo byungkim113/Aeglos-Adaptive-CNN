@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Build both engine widths for XC7S25 and keep their reports apart:
-#   vivado/out_po8/   (8 lanes, all-DSP, safe fit)   vivado/out_po16/  (16 lanes, 2x faster, LUT-heavy)
+#   vivado/out_po8/   (8 lanes, all-DSP, safe fit)   vivado/out_po16/  (16 lanes, 2x faster, LUT-heavy); both at 125 MHz
 # usage (repo root, Git Bash):  bash vivado/run_all.sh [params.json]   (VIVADO=path/to/vivado.bat to override)
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"

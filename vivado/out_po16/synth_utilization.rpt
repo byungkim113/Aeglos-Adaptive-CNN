@@ -1,7 +1,7 @@
 Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.
 ---------------------------------------------------------------------------------------------------------------------------------------------
 | Tool Version : Vivado v.2025.2 (win64) Build 6299465 Fri Nov 14 19:35:11 GMT 2025
-| Date         : Fri Dec 11 08:03:58 2026
+| Date         : Fri Dec 11 10:58:12 2026
 | Host         : Potato2 running 64-bit major release  (build 9200)
 | Command      : report_utilization -file C:/Users/RICHAR~1/LSI_DE~1/vivado/out/synth_utilization.rpt
 | Design       : zero7_top
@@ -31,17 +31,17 @@ Table of Contents
 +----------------------------+-------+-------+------------+-----------+-------+
 |          Site Type         |  Used | Fixed | Prohibited | Available | Util% |
 +----------------------------+-------+-------+------------+-----------+-------+
-| Slice LUTs*                | 11332 |     0 |          0 |     14600 | 77.62 |
-|   LUT as Logic             | 11290 |     0 |          0 |     14600 | 77.33 |
+| Slice LUTs*                | 11272 |     0 |          0 |     14600 | 77.21 |
+|   LUT as Logic             | 11230 |     0 |          0 |     14600 | 76.92 |
 |   LUT as Memory            |    42 |     0 |          0 |      5000 |  0.84 |
 |     LUT as Distributed RAM |     0 |     0 |            |           |       |
 |     LUT as Shift Register  |    42 |     0 |            |           |       |
-| Slice Registers            | 10907 |     0 |          0 |     29200 | 37.35 |
-|   Register as Flip Flop    | 10907 |     0 |          0 |     29200 | 37.35 |
+| Slice Registers            | 11277 |     0 |          0 |     29200 | 38.62 |
+|   Register as Flip Flop    | 11277 |     0 |          0 |     29200 | 38.62 |
 |   Register as Latch        |     0 |     0 |          0 |     29200 |  0.00 |
 | F7 Muxes                   |   153 |     0 |          0 |      7300 |  2.10 |
 | F8 Muxes                   |    72 |     0 |          0 |      3650 |  1.97 |
-| Unique Control Sets        |    88 |       |          0 |      3650 |  2.41 |
+| Unique Control Sets        |    89 |       |          0 |      3650 |  2.44 |
 +----------------------------+-------+-------+------------+-----------+-------+
 * Warning! The Final LUT count, after physical optimizations and full implementation, is typically lower. Run opt_design after synthesis, if not already completed, for a more realistic count.
 Warning! LUT value is adjusted to account for LUT combining.
@@ -64,7 +64,7 @@ Warning! For any ECO changes, please run place_design if there are unplaced inst
 | 0     |          Yes |           - |          Set |
 | 0     |          Yes |           - |        Reset |
 | 217   |          Yes |         Set |            - |
-| 10690 |          Yes |       Reset |            - |
+| 11060 |          Yes |       Reset |            - |
 +-------+--------------+-------------+--------------+
 
 
@@ -157,15 +157,15 @@ Warning! For any ECO changes, please run place_design if there are unplaced inst
 +------------+-------+---------------------+
 |  Ref Name  |  Used | Functional Category |
 +------------+-------+---------------------+
-| FDRE       | 10690 |        Flop & Latch |
-| LUT2       |  4783 |                 LUT |
-| LUT6       |  3255 |                 LUT |
-| LUT4       |  2430 |                 LUT |
-| LUT3       |  2028 |                 LUT |
-| CARRY4     |  1960 |          CarryLogic |
-| LUT5       |  1430 |                 LUT |
+| FDRE       | 11060 |        Flop & Latch |
+| LUT2       |  4735 |                 LUT |
+| LUT6       |  3195 |                 LUT |
+| LUT4       |  2504 |                 LUT |
+| LUT3       |  2019 |                 LUT |
+| CARRY4     |  1968 |          CarryLogic |
+| LUT5       |  1479 |                 LUT |
 | FDSE       |   217 |        Flop & Latch |
-| LUT1       |   187 |                 LUT |
+| LUT1       |   161 |                 LUT |
 | MUXF7      |   153 |               MuxFx |
 | DSP48E1    |    73 |    Block Arithmetic |
 | MUXF8      |    72 |               MuxFx |

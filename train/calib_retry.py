@@ -2,7 +2,8 @@
 
 An image whose final-head margin is below retry_thr is run again, mirrored left-right, and the two final logit vectors
 are added (golden.infer / cnn_core.v). The threshold maximises calibration accuracy subject to a mean-compute budget,
-by default the SPI transfer time of one image at 20 MHz, so the system stays link-bound.
+by default the SPI transfer time of one image at 25 MHz with the 125 MHz core (122,920 cycles; the same cycle
+budget as 20 MHz SPI with a 100 MHz core), so the system stays link-bound.
 
 usage: python train/calib_retry.py --params build/params.json [--budget-ms 1.17]
 """
@@ -35,8 +36,8 @@ def evaluate(zs, zf, y, thr, rt, cyc):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--params", default="build/params.json")
-    ap.add_argument("--budget-ms", type=float, default=3073 * 8 / 20e6 * 1e3, help="mean compute budget at --mhz")
-    ap.add_argument("--mhz", type=float, default=100.0)
+    ap.add_argument("--budget-ms", type=float, default=3073 * 8 / 25e6 * 1e3, help="mean compute budget at --mhz")
+    ap.add_argument("--mhz", type=float, default=125.0)
     ap.add_argument("--extra", default="cinic,stl")
     ap.add_argument("--val", type=int, default=2000)
     ap.add_argument("--data", default="data")
