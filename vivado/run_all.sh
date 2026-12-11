@@ -5,7 +5,7 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 PARAMS="${1:-$ROOT/build/params.json}"
-VIVADO="${VIVADO:-$(ls -d /c/AMDDesignTools/*/Vivado/bin/vivado.bat /c/Xilinx/Vivado/*/bin/vivado.bat 2>/dev/null | tail -1)}"
+VIVADO="${VIVADO:-$(ls -d /c/AMDDesignTools/*/Vivado/bin/vivado.bat /c/Xilinx/Vivado/*/bin/vivado.bat 2>/dev/null | tail -1 || true)}"
 [ -n "$VIVADO" ] || { echo "Vivado not found; set VIVADO=/c/.../vivado.bat"; exit 1; }
 PY="$ROOT/.venv/Scripts/python.exe"
 cd "$ROOT"

@@ -2,6 +2,10 @@
 # usage (from repo root):  vivado -mode batch -source vivado/build.tcl [-tclargs synth_only]
 # Produces vivado/out/: utilization + timing reports (synthesis report required by the contest), bitstream.
 set root [file normalize [file dirname [info script]]/..]
+# Vivado splits paths at spaces (e.g. C:/Users/First Last/...): use the Windows 8.3 short path when there is one
+if {[string first " " $root] >= 0 && $::tcl_platform(platform) eq "windows"} {
+    set root [file join {*}[file split [file attributes $root -shortname]]]
+}
 set out  $root/vivado/out
 file mkdir $out
 set part xc7s25csga225-1

@@ -18,6 +18,8 @@ vivado/out/
 __pycache__/
 *.jou
 *.log
+*.dcp
+vivado/build_po*.log
 
 # Keep team planning and slide files local.
 /PLAN.md
