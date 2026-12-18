@@ -32,6 +32,35 @@ The selective threshold comes from the lower quartile of the final score margins
 images withheld by the training script. That gives 500 retries without using labels. The actual
 retry rate depends on the input, reaching 23.94% on the filtered STL-10 subset.
 
+### Auto mode: depth set by link load
+
+With the load governor on (`--mode auto`, SPI command `0x06`), the FPGA picks the depth for each frame. On an idle
+link every image gets the full network and the mirrored second look. While another frame is arriving or waiting, the
+confidence exits are allowed and the second look is skipped. The host does nothing per frame.
+
+Share of **all offered** images classified correctly (dropped frames count as wrong), 3,116 filtered STL-10 images,
+real RTL with open-loop arrivals timed as 25 MHz SPI writes:
+
+| Arrivals | Auto | Fast, no mirror | Adaptive | Accuracy |
+|---|---:|---:|---:|---:|
+| 250/s and 430/s | 82.06% | 80.20% | 80.71% | 82.06% |
+| 500/s | 81.19% | 80.20% | 80.71% | 68.36% |
+| 600/s | 80.26% | 80.20% | 80.20% | 58.76% |
+| 800/s | 80.20% | 80.20% | 74.78% | 45.73% |
+| 950/s | 63.32% | 63.03% | 59.60% | 37.90% |
+| Bursts, 250 and 950/s | 73.04% | 71.82% | 70.31% | 60.30% |
+| Random, 500/s mean | 70.25% | 70.19% | 68.61% | 51.89% |
+
+"Fast, no mirror" (adaptive exits with the retry off) is the strongest fixed rival. Auto gains about 1.9 points on it
+when the link is quiet and ties it under load. No fixed setting does both. The link itself saturates near 1,000
+images/s. The rule was chosen on 2,000 withheld calibration images (`train/governor_study.py`). Cancelling a second
+look already under way was tried and removed because it did not help.
+
+Every governed answer matched the integer reference at its reported exit, including 405 second-frame arrival offsets
+around the decision points (`twin/verify_governor.py`, [results](build/verified_governor.json)). The 16-lane build
+meets 125 MHz with +0.132 ns setup slack, 11,695 LUT (80.1%), 73 DSP and 39 BRAM
+([reports](vivado/out_po16_gov)). The earlier build without the governor stays in `vivado/out_po16`.
+
 ### Try the demo
 
 ```bash

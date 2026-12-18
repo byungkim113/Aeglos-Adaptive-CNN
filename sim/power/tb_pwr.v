@@ -19,7 +19,7 @@ module tb_pwr;   // generated from tb_core.v by sim/power_saif.sh: core under u_
 
     pwr_wrap u_top (
         .clk(clk), .rst(rst), .img_we(img_we), .img_bank(img_bank), .img_addr(img_addr), .img_data(img_data),
-        .img_commit(img_commit), .bank_full(bank_full), .thr(thr), .busy(busy), .res_seq(res_seq),
+        .img_commit(img_commit), .img_rx(1'b0), .bank_full(bank_full), .thr(thr), .busy(busy), .res_seq(res_seq),
         .res_cls(res_cls), .res_exit(res_exit), .res_cycles(res_cycles), .res_margin(res_margin), .res_z());
 
     integer N, n, a, rstmid;
@@ -87,6 +87,6 @@ module pwr_wrap (input wire clk, rst, img_we, img_bank, input wire [9:0] img_add
                  output wire [7:0] res_seq, output wire [1:0] res_cls, output wire [2:0] res_exit,
                  output wire [31:0] res_cycles, output wire signed [31:0] res_margin, output wire [511:0] res_z);
     cnn_core #(.MEMDIR("")) u_core (.clk(clk), .rst(rst), .img_we(img_we), .img_bank(img_bank), .img_addr(img_addr),
-        .img_data(img_data), .img_commit(img_commit), .bank_full(bank_full), .thr(thr), .busy(busy), .res_seq(res_seq),
+        .img_data(img_data), .img_commit(img_commit), .img_rx(1'b0), .bank_full(bank_full), .thr(thr), .busy(busy), .res_seq(res_seq),
         .res_cls(res_cls), .res_exit(res_exit), .res_cycles(res_cycles), .res_margin(res_margin), .res_z(res_z));
 endmodule

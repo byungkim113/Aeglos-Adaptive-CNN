@@ -52,5 +52,21 @@
       ]
     }
   },
-  "alternate_phase_images_per_mode": 4
+  "alternate_phase_images_per_mode": 4,
+  "governor": {
+    "images": 64,
+    "idle_exits": [
+      0,
+      0,
+      0,
+      64
+    ],
+    "stream_exits": [
+      19,
+      19,
+      25,
+      1
+    ],
+    "stream_fps": 906.3065910580393
+  }
 }

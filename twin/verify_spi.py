@@ -75,6 +75,40 @@ def measure(acc, images, refs):
                 exits=np.bincount([r["exit"] for r in stream], minlength=5)[1:].tolist())
 
 
+def check_governor(images, p):
+    """Auto mode through the pins: idle link = second look, streaming = early exits, and off again afterwards."""
+    z = golden.logits_batch(p, images)
+    both = z[-1] + golden.logits_flip_final(p, images)
+
+    def exact(rows):
+        for i, r in enumerate(rows):
+            ref = both[i] if r["exit"] == 4 else z[r["exit"] - 1][i]
+            if (r["cls"], r["margin"], r["overflow"]) != (int(ref.argmax()), golden.margin(ref), 0):
+                raise ValueError(f"auto frame {i}: {r}")
+        return [r["exit"] for r in rows]
+
+    acc = Zero7CNN(spi=SpiTwin(0))
+    acc.set_mode("auto")
+    idle = exact([acc.classify(img, timeout=5) for img in images])
+    if set(idle) != {4}:                        # status polling alone must not count as load
+        raise ValueError(f"idle link exits {idle}")
+    start = acc.spi.cycles()
+    busy = exact(acc.classify_batch(images, timeout=5))
+    fps = len(images) * FPGA_HZ / (acc.spi.cycles() - start)
+    if busy[-1] != 4 or min(busy[:-1]) > 2:
+        raise ValueError(f"streamed exits {busy}")
+    acc.spi.xfer3(bytes([1]) + images[0].tobytes()[:99])          # aborted transfer: no frame, and no lasting load
+    if acc.classify(images[0], timeout=5)["exit"] != 4:
+        raise ValueError("aborted transfer left the governor under load")
+    acc.set_mode("adaptive")
+    for img in images[:8]:
+        r, ref = acc.classify(img, timeout=5), golden.infer(p, img, thr=mode_thr("adaptive"))
+        if (r["cls"], r["exit"]) != (ref["cls"], ref["exit"]):
+            raise ValueError("governor still active after leaving auto")
+    return dict(images=len(images), idle_exits=np.bincount(idle, minlength=5)[1:].tolist(),
+                stream_exits=np.bincount(busy, minlength=5)[1:].tolist(), stream_fps=fps)
+
+
 def main():
     from eval_robust import load_stl4
 
@@ -109,6 +143,8 @@ def main():
                 report["modes"][mode] = stats
             else:
                 report["alternate_phase_images_per_mode"] = n
+    report["governor"] = check_governor(images, p)
+    print("auto", report["governor"], flush=True)
     if args.n == 64:
         (BUILD / "verified_spi.json").write_text(json.dumps(report, indent=2) + "\n")
     print("PASS: sequential and streamed SPI results matched the integer reference")

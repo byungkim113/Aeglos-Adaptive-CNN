@@ -6,6 +6,8 @@
 // Commands (byte 0 on MOSI):
 //   0x01 IMG : 3072 bytes RGBRGB... row-major 32x32. Committed at CS rise if complete; dropped if bank busy.
 //   0x03 THR : 4 bytes LE margin threshold for exit 1 (0x7FFFFFFF disables that exit); 0x04 = exit 2; 0x05 = final head: retry on the mirrored image if its margin is below this
+//   0x06 GOV : 4 bytes LE, 0 = load governor on, 0x7FFFFFFF = off (default). When on, the early exits and the skipped second
+//              look only apply while another frame is arriving or waiting; an idle link gets full depth.
 //   other    : status read only
 // GPIO25 (rp_done) toggles each time a new result is available (Pi can wait on the edge instead of polling).
 `default_nettype none
@@ -64,13 +66,14 @@ module cnn_top #(
         .cs_fall(cs_fall), .tx_idx(tx_idx), .tx_byte(tx_byte));
 
     reg img_we, img_bank, img_commit;
+    reg img_rx;                              // an accepted image transfer is in progress
     reg [9:0] img_addr; reg [23:0] img_data;
     wire [1:0] bank_full; wire busy;
     wire [7:0] res_seq; wire [1:0] res_cls; wire [2:0] res_exit; wire [31:0] res_cycles; wire signed [31:0] res_margin;
     reg [127:0] thr;
 
     cnn_core #(.MEMDIR(MEMDIR)) u_core (.clk(clk), .rst(rst), .img_we(img_we), .img_bank(img_bank),
-        .img_addr(img_addr), .img_data(img_data), .img_commit(img_commit), .bank_full(bank_full), .thr(thr),
+        .img_addr(img_addr), .img_data(img_data), .img_commit(img_commit), .img_rx(img_rx), .bank_full(bank_full), .thr(thr),
         .busy(busy), .res_seq(res_seq), .res_cls(res_cls), .res_exit(res_exit), .res_cycles(res_cycles),
         .res_margin(res_margin), .res_z());
 
@@ -84,13 +87,14 @@ module cnn_top #(
     always @(posedge clk) begin
         img_we <= 1'b0; img_commit <= 1'b0;
         if (rst) begin
-            img_bank <= 0; thr <= THR_DEFAULT; overflow <= 0; cmd <= 0;
+            img_bank <= 0; thr <= THR_DEFAULT; overflow <= 0; cmd <= 0; img_rx <= 1'b0;
         end else begin
             if (cs_fall) begin ch <= 0; nbytes <= 0; img_addr <= 10'h3FF; end
             if (rx_valid) begin
                 if (rx_idx == 0) begin
                     cmd <= rx_byte;
                     drop <= bank_full[img_bank];
+                    img_rx <= (rx_byte == 8'h01) && !bank_full[img_bank];
                     if (rx_byte == 8'h01 && bank_full[img_bank]) overflow <= 1'b1;
                 end else begin
                     if (nbytes != 12'hFFF) nbytes <= nbytes + 1'b1;   // saturate: oversized transfers never wrap back to valid
@@ -105,7 +109,7 @@ module cnn_top #(
                                 img_we <= !drop && (nbytes < 12'd3072);
                             end
                         endcase
-                    end else if (cmd == 8'h03 || cmd == 8'h04 || cmd == 8'h05) begin
+                    end else if (cmd == 8'h03 || cmd == 8'h04 || cmd == 8'h05 || cmd == 8'h06) begin
                         thr_sh <= {rx_byte, thr_sh[31:8]};
                     end
                 end
@@ -117,7 +121,8 @@ module cnn_top #(
                 if (cmd == 8'h03 && nbytes == 12'd4) thr[31:0]  <= thr_sh;
                 if (cmd == 8'h04 && nbytes == 12'd4) thr[63:32] <= thr_sh;
                 if (cmd == 8'h05 && nbytes == 12'd4) thr[95:64] <= thr_sh;
-                cmd <= 0;
+                if (cmd == 8'h06 && nbytes == 12'd4) thr[127:96] <= thr_sh;
+                cmd <= 0; img_rx <= 1'b0;
             end
             if (img_commit) img_bank <= ~img_bank;
         end

@@ -5,7 +5,7 @@
                                                      # files sit in cat/ dog/ deer/ horse/ subfolders
   python3 zero7_cnn.py --camera                      # live camera with on-screen overlay
   python3 zero7_cnn.py --bench 1000                  # throughput benchmark (pipelined, double-buffered)
-  options: --mode adaptive|selective|accuracy (writes all three slots for the six-layer v3e build)
+  options: --mode adaptive|selective|accuracy|auto (auto = the FPGA picks the depth from link load; writes all three slots for the six-layer v3e build)
            --thr T1 [T2 [T3]]  (early-exit margin thresholds, then the final head's retry threshold; omitted = keep
            FPGA defaults; 2147483647 = that decision off). Exit 4 in results = retried on the mirrored image.
            --hz 25000000 (SPI clock for images; 25 MHz = 200 MHz / 8 on the Pi 5, 5 samples per bit at the 125 MHz core clock)
@@ -20,7 +20,7 @@ import struct
 import time
 
 import numpy as np
-from modes import CORE_MHZ, MODES, thresholds
+from modes import AUTO, CORE_MHZ, DISABLED, MODES, thresholds
 
 CLASSES = ["cat", "dog", "deer", "horse"]
 CMD_IMG, CMD_THR, CMD_STATUS = 0x01, 0x03, 0x00
@@ -51,8 +51,13 @@ class Zero7CNN:
                     cls=ce & 3, exit=(ce >> 2) & 7, cycles=cycles, margin=margin, thr=thr)
 
     def set_thr(self, thr, exit_idx=0):
-        """exit_idx 0/1/2 -> SPI commands 0x03/0x04/0x05"""
+        """exit_idx 0/1/2 -> SPI commands 0x03/0x04/0x05; 3 -> 0x06, the load governor (0 = on, DISABLED = off)"""
         self.spi.xfer3([CMD_THR + exit_idx] + list(struct.pack("<i", thr)))
+
+    def set_mode(self, mode):
+        """Write all four slots, so leaving auto also turns the governor off."""
+        for k, t in enumerate((thresholds(mode, ADAPTIVE) + [DISABLED])[:4]):
+            self.set_thr(t, k)
 
     def send(self, img32):
         """img32: uint8 [32,32,3] RGB."""
@@ -218,7 +223,7 @@ def main():
     ap.add_argument("--bench", type=int)
     preset = ap.add_mutually_exclusive_group()
     preset.add_argument("--thr", type=int, nargs="+")
-    preset.add_argument("--mode", choices=MODES, help="set all thresholds (otherwise retain board settings)")
+    preset.add_argument("--mode", choices=MODES + (AUTO,), help="set all thresholds (otherwise retain board settings)")
     ap.add_argument("--hz", type=int, default=25_000_000)
     args = ap.parse_args()
     if args.stream and not args.images:
@@ -228,8 +233,9 @@ def main():
     if args.bench is not None and args.bench < 1:
         ap.error("--bench must be positive")
     acc = Zero7CNN(args.hz)
-    values = thresholds(args.mode, ADAPTIVE) if args.mode else args.thr or []
-    for k, t in enumerate(values):
+    if args.mode:
+        acc.set_mode(args.mode)
+    for k, t in enumerate(args.thr or []):
         acc.set_thr(t, k)
     print("FPGA status:", acc.status())
     if args.images:

@@ -18,9 +18,11 @@ module cnn_core #(
     input  wire [9:0]  img_addr,
     input  wire [23:0] img_data,
     input  wire        img_commit,     // pulse: bank img_bank holds a complete frame
+    input  wire        img_rx,         // a frame that will be accepted is arriving (high until its img_commit)
     output reg  [1:0]  bank_full,
     // control / result
-    input  wire [127:0] thr,             // per-head margin thresholds, head h at [32h+:32] (signed)
+    input  wire [127:0] thr,             // per-head margin thresholds, head h at [32h+:32] (signed). Slot 3: load governor,
+                                         // on when bit 96 = 0 (the disabled value 0x7FFFFFFF keeps it off)
     output wire        busy,
     output reg  [7:0]  res_seq,
     output reg  [1:0]  res_cls,
@@ -439,6 +441,12 @@ module cnn_core #(
     wire signed [31:0] head_thr = thr_f[32*head_sel +: 32];
     reg h_lt, h_thr_off;                     // margin < threshold, threshold disabled: registered before H_DONE
     always @(posedge clk) begin h_lt <= head_margin < head_thr; h_thr_off <= (head_thr == 32'sh7FFFFFFF); end
+    // Load governor. Quiet link: run full depth and take the second look. Frame arriving or waiting: allow the early
+    // exits and skip the second look. A second look already under way is finished: a 25 MHz transfer lasts almost as long
+    // as the second pass, so cancelling it did not help (train/governor_study.py).
+    wire gov = (NH < 4) && !thr_f[96];
+    reg p_any;
+    always @(posedge clk) p_any <= bank_full[~rd_bank] || img_commit || img_rx;
     always @(posedge clk) begin
         eng_start <= 1'b0; head_start <= 1'b0;
         if (img_commit) bank_full[img_bank] <= 1'b1;
@@ -458,9 +466,9 @@ module cnn_core #(
                     end else begin layer <= layer + 1'b1; eng_start <= 1'b1; end
                 end
                 S_HEAD: if (head_done) begin
-                    if (head_sel != NH - 1 && h_lt) begin
+                    if (head_sel != NH - 1 && (h_lt || (gov && !p_any))) begin
                         layer <= layer + 1'b1; eng_start <= 1'b1; st <= S_LAYER;
-                    end else if (head_sel == NH - 1 && !flip && !h_thr_off && h_lt) begin
+                    end else if (head_sel == NH - 1 && !flip && !h_thr_off && h_lt && !(gov && p_any)) begin
                         zsave <= {z[3], z[2], z[1], z[0]};      // not confident even at full depth: look again, mirrored
                         flip <= 1'b1; layer <= 0; eng_start <= 1'b1; st <= S_LAYER;
                     end else begin

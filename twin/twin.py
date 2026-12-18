@@ -43,6 +43,21 @@ class Twin:
         self.out = (ctypes.c_int32 * 20)()
         self.nh = num_heads()
 
+    def stream(self, images, start, thr, tx=122_965):
+        """Frames arriving at exact core cycles. Returns int64 [N,12], see twin_stream in twin.cpp."""
+        x = np.ascontiguousarray(images, dtype=np.uint8)
+        t0 = np.ascontiguousarray(start, dtype=np.int64)
+        assert x.shape == (len(t0), 32, 32, 3) and (np.diff(t0) >= 0).all()
+        out = np.zeros((len(t0), 12), np.int64)
+        t = list(thr) + [DISABLED] * 4
+        ptr = ctypes.c_void_p
+        self.lib.twin_stream.argtypes = [ctypes.c_int, ptr, ptr, ctypes.c_int, ptr, ptr]
+        got = self.lib.twin_stream(len(t0), x.ctypes.data, t0.ctypes.data, tx, (ctypes.c_int32 * 4)(*t[:4]),
+                                   out.ctypes.data)
+        if got != out[:, 0].sum():
+            raise RuntimeError(f"twin stream failed ({got})")
+        return out
+
     def classify(self, rgb32, thr=None):
         """rgb32: uint8 [32,32,3]; thr: list of per-exit thresholds (None = every head runs).
         Returns dict(cls, exit (1-based; NH+1 = retried mirrored), cycles, margin, z = logits of each head evaluated;

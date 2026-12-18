@@ -25,13 +25,18 @@ class RuntimeTests(unittest.TestCase):
                 redirect_stdout(io.StringIO()):
             host.main()
             self.assertEqual([c.args for c in device.return_value.set_thr.call_args_list],
-                             [(v, i) for i, v in enumerate(mode_thr("accuracy"))])
+                             [])
+            device.return_value.set_mode.assert_called_once_with("accuracy")
         acc = host.Zero7CNN.__new__(host.Zero7CNN)
         acc.spi = Mock()
-        for k, v in enumerate(mode_thr("accuracy")):
-            acc.set_thr(v, k)
+        acc.set_mode("accuracy")
         self.assertEqual([c.args[0] for c in acc.spi.xfer3.call_args_list],
-                         [[3, 255, 255, 255, 127], [4, 255, 255, 255, 127], [5, 254, 255, 255, 127]])
+                         [[3, 255, 255, 255, 127], [4, 255, 255, 255, 127], [5, 254, 255, 255, 127],
+                          [6, 255, 255, 255, 127]])
+        acc.spi.reset_mock()
+        acc.set_mode("auto")
+        self.assertEqual([c.args[0] for c in acc.spi.xfer3.call_args_list][2:],
+                         [[5, 254, 255, 255, 127], [6, 0, 0, 0, 0]])
 
     def test_benchmark_wraps(self):
         class Device:
