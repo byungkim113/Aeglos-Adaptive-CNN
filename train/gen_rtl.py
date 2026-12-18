@@ -103,10 +103,15 @@ def main():
     if "retry_thr" in p:                       # final head's slot: retry on the mirrored image below this margin
         thr[nh_ - 1] = p["retry_thr"]
 
+    # Preserve the routed six-layer tables. Only the eight-layer experiment needs a wider
+    # index to leave an unused case value, or Vivado 2025.2 optimizes away the MAC array.
+    assert NL <= 8, "the layer counter has 3 bits"
+    index_bits = 4 if NL == 8 else 3
+
     def fn(name, width, key):
-        lines = [f"function [{width - 1}:0] {name}(input [2:0] l);", "  case (l)"]
+        lines = [f"function [{width - 1}:0] {name}(input [{index_bits - 1}:0] l);", "  case (l)"]
         for l, c in enumerate(cfg):
-            lines.append(f"    3'd{l}: {name} = {c[key]};")
+            lines.append(f"    {index_bits}'d{l}: {name} = {c[key]};")
         lines += [f"    default: {name} = 0;", "  endcase", "endfunction"]
         return "\n".join(lines)
 
@@ -120,10 +125,10 @@ def main():
                     ("wbase", 11), ("qbase", 6), ("S", 6), ("src", 2), ("dst", 2)]:
         v.append(fn("cfg_" + key, wd, key))
     # exit table: layer -> {valid, head index}; per head: words to sum, source buffer, log2 channel groups
-    v.append("function [2:0] cfg_exit(input [2:0] l);")
+    v.append(f"function [2:0] cfg_exit(input [{index_bits - 1}:0] l);")
     v.append("  case (l)")
     for hi, li in enumerate(head_layers):
-        v.append(f"    3'd{li}: cfg_exit = {{1'b1, 2'd{hi}}};")
+        v.append(f"    {index_bits}'d{li}: cfg_exit = {{1'b1, 2'd{hi}}};")
     v += ["    default: cfg_exit = 3'b000;", "  endcase", "endfunction"]
     hcfg = []
     for hi, li in enumerate(head_layers):

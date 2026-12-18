@@ -5,6 +5,8 @@ build/*
 !build/params.json
 !build/params_sweep.json
 !build/params_verify.json
+!build/verified_modes.json
+!build/verified_spi.json
 !build/v3b/
 build/v3b/*
 !build/v3b/params.json

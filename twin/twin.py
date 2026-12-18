@@ -1,28 +1,36 @@
 """Python wrapper for the Verilator digital twin (build/twin/cnn_twin.dll = the exact cnn_core RTL)."""
 import ctypes
 import os
+import sys
 
 import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DISABLED = 2**31 - 1
+sys.path.insert(0, os.path.join(ROOT, "host"))
+from modes import CORE_MHZ, DISABLED, MODES, thresholds  # noqa: E402
 
 
 def default_thr():
     """Per-exit thresholds baked into rtl/gen/cnn_cfg.vh (THR_DEFAULT, head 0 last in the concatenation)."""
-    for line in open(os.path.join(ROOT, "rtl", "gen", "cnn_cfg.vh")):
-        if "THR_DEFAULT" in line:
-            vals = [int(v.split("'d")[1]) for v in line.split("{")[1].split("}")[0].split(",")]
-            return [v - (1 << 32) if v >= 1 << 31 else v for v in reversed(vals)]
-    return [DISABLED] * 4
+    with open(os.path.join(ROOT, "rtl", "gen", "cnn_cfg.vh")) as cfg:
+        for line in cfg:
+            if "THR_DEFAULT" in line:
+                vals = [int(v.split("'d")[1]) for v in line.split("{")[1].split("}")[0].split(",")]
+                return [v - (1 << 32) if v >= 1 << 31 else v for v in reversed(vals)]
+    raise ValueError("missing THR_DEFAULT in cnn_cfg.vh")
 
 
 def num_heads():
     """NH from rtl/gen/cnn_cfg.vh (exit NH+1 = retried on the mirrored image, not an extra head)"""
-    for line in open(os.path.join(ROOT, "rtl", "gen", "cnn_cfg.vh")):
-        if line.startswith("localparam NH"):
-            return int(line.split("=")[1].strip().rstrip(";"))
-    return 3
+    with open(os.path.join(ROOT, "rtl", "gen", "cnn_cfg.vh")) as cfg:
+        for line in cfg:
+            if line.startswith("localparam NH"):
+                return int(line.split("=")[1].strip().rstrip(";"))
+    raise ValueError("missing NH in cnn_cfg.vh")
+
+
+def mode_thr(mode):
+    return thresholds(mode, default_thr()[:num_heads()])
 
 
 class Twin:

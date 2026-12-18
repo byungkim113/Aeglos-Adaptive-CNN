@@ -1,6 +1,6 @@
 """Full-test-set equivalence: RTL (digital twin) vs golden integer model, plus accuracy/latency stats.
 
-usage: python twin/verify_all.py [--n 4000] [--mhz 100] [--params build/params.json]
+usage: python twin/verify_all.py [--n 4000] [--mhz 125] [--params build/params.json]
 Thresholds come from rtl/gen/cnn_cfg.vh (i.e. what gen_rtl.py baked into the hardware).
 """
 import argparse
@@ -14,14 +14,14 @@ import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [os.path.join(ROOT, "train"), os.path.join(ROOT, "twin")]
 import golden  # noqa: E402
-from twin import Twin, default_thr  # noqa: E402
+from twin import CORE_MHZ, Twin, default_thr  # noqa: E402
 from train import load_cifar4  # noqa: E402
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--n", type=int, default=4000)
-    ap.add_argument("--mhz", type=float, default=100.0)
+    ap.add_argument("--mhz", type=float, default=CORE_MHZ)
     ap.add_argument("--params", default=os.path.join(ROOT, "build", "params.json"))
     args = ap.parse_args()
     p = golden.load(args.params)
@@ -67,7 +67,9 @@ def main():
                  twin_sim_fps=twin_rate)
     print(json.dumps(stats, indent=1))
     json.dump(stats, open(args.params.replace(".json", "_verify.json"), "w"), indent=1)
-    print("PASS: RTL == golden on all images" if mism == 0 and dec_mism == 0 else "FAIL")
+    if mism or dec_mism:
+        sys.exit("FAIL: RTL diverged from golden")
+    print("PASS: RTL == golden on all images")
 
 
 if __name__ == "__main__":

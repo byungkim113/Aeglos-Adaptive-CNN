@@ -84,7 +84,7 @@ module tb_top;
         if ($value$plusargs("SLO=%d", SLO)) ;
         if ($value$plusargs("SHI=%d", SHI)) ;
         if ($value$plusargs("TSKEW=%d", TSKEW)) ;
-        $readmemh("img.hex", imgs);
+        $readmemh("img.hex", imgs, 0, 1024 * N - 1);
         #5000;
         // set threshold
         cs_n = 0; #100;
@@ -120,8 +120,8 @@ module tb_top;
             // streaming: image n+1 is sent while image n computes; a threshold write lands mid-inference
             for (n = 0; n < N; n = n + 1) begin
                 send_image(n);
-                cs_n = 0; #100; xfer_byte(8'h05); for (k = 0; k < 4; k = k + 1) xfer_byte(8'hFF ^ (k == 3 ? 8'h80 : 8'h00));
-                #50 cs_n = 1; #200;                       // exit-3 threshold = 0x7fffffff (no effect on the last head)
+                cs_n = 0; #100; xfer_byte(8'h05); for (k = 0; k < 4; k = k + 1) xfer_byte(thr2[8*k +: 8]);
+                #50 cs_n = 1; #200;                       // preserve the selected retry mode for queued frames
                 if (n > 0) wait_print(n);
             end
             wait_print(N);

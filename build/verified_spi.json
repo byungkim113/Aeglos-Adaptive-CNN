@@ -1,0 +1,56 @@
+{
+  "dataset": "STL-4 test, first N in dataset order",
+  "core_mhz": 125,
+  "write_hz": 25000000,
+  "status_hz": 5000000,
+  "overhead_clocks_per_transaction": 45,
+  "scope": "RTL pin simulation, excludes host software and physical delays",
+  "modes": {
+    "adaptive": {
+      "images": 64,
+      "single_mean_ms": 2.048485625,
+      "single_p95_ms": 3.32012,
+      "single_fps": 488.16549542543163,
+      "stream_fps": 827.793583461512,
+      "stream_cycles": 9664245,
+      "speedup": 1.695723256188145,
+      "exits": [
+        19,
+        19,
+        19,
+        7
+      ]
+    },
+    "selective": {
+      "images": 64,
+      "single_mean_ms": 2.48291,
+      "single_p95_ms": 3.32012,
+      "single_fps": 402.7532210188851,
+      "stream_fps": 692.6652807588841,
+      "stream_cycles": 11549590,
+      "speedup": 1.7198255522490409,
+      "exits": [
+        0,
+        0,
+        48,
+        16
+      ]
+    },
+    "accuracy": {
+      "images": 64,
+      "single_mean_ms": 3.32012,
+      "single_p95_ms": 3.32012,
+      "single_fps": 301.1939327494187,
+      "stream_fps": 439.12457223091474,
+      "stream_cycles": 18218065,
+      "speedup": 1.4579462747553047,
+      "exits": [
+        0,
+        0,
+        0,
+        64
+      ]
+    }
+  },
+  "alternate_phase_images_per_mode": 4
+}

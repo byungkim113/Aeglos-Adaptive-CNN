@@ -21,6 +21,11 @@ report_utilization -file $out/synth_utilization.rpt
 report_utilization -hierarchical -file $out/synth_utilization_hier.rpt
 report_timing_summary -file $out/synth_timing.rpt
 write_checkpoint -force $out/post_synth.dcp
+# A build whose MAC array was optimised away still "meets timing": stop here if the engine is not all there.
+set ndsp [llength [get_cells -hier -filter {REF_NAME == DSP48E1}]]
+set nbram [llength [get_cells -hier -filter {REF_NAME =~ RAMB*}]]
+puts "CHECK: $ndsp DSP48E1, $nbram block RAM cells after synthesis"
+if {$ndsp < 64 || $nbram < 20} { puts "ERROR: engine missing from the netlist ($ndsp DSP, $nbram BRAM)"; exit 1 }
 if {$synth_only} { exit }
 
 opt_design

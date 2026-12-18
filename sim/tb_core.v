@@ -36,7 +36,7 @@ module tb_core;
         if (!$value$plusargs("THR1=%d", t1)) t1 = 32'sh7fffffff;
         if (!$value$plusargs("THR2=%d", t2)) t2 = 32'sh7fffffff;
         thr = {32'sh7fffffff, t2, t1, t0};
-        $readmemh("img.hex", imgs);
+        $readmemh("img.hex", imgs, 0, 1024 * N - 1);
         repeat (5) @(posedge clk);
         rst = 0;
         @(posedge clk);

@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Think fast, think slow · ZERO7</title>
+<style>
+*{box-sizing:border-box}
+:root{--paper:#f5f6f1;--ink:#122822;--muted:#52655d;--line:#cad5cc;--rust:#a84b19;--mint:#9de2c4}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 'Segoe UI',Arial,sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1100px,93%);margin:24px auto 44px}
+header,.row,nav,.legend{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header,.tag{font:600 12px/1.5 Consolas,monospace;letter-spacing:.09em;text-transform:uppercase}
+header{border-bottom:1px solid var(--line);padding-bottom:12px}
+header span:first-child,.accent{color:var(--rust)}
+h1,h2,p{margin:0}
+h1{font:normal clamp(36px,5vw,64px)/1.13 Georgia,serif;letter-spacing:-.04em;margin:20px 0 6px}
+h2{font-size:23px;letter-spacing:-.03em}
+p,small{color:var(--muted)}
+button,select{font:600 14px 'Segoe UI',sans-serif;border-radius:6px;background:transparent;color:inherit;border:1px solid var(--line);padding:8px 14px;cursor:pointer}
+button:hover,select:hover{border-color:var(--rust)}
+button:focus-visible,select:focus-visible{outline:3px solid #e38a42;outline-offset:3px}
+button[aria-pressed=true]{background:var(--ink);color:white}
+button:disabled{opacity:.4;cursor:default}
+.panel{margin:20px 0 8px;padding:24px 28px;background:var(--ink);color:white;border-radius:14px;display:grid;grid-template-columns:190px minmax(0,1fr);gap:36px}
+#photo{display:block;width:100%;aspect-ratio:1;image-rendering:pixelated;border-radius:6px}
+figure{margin:0}
+figcaption{font-size:14px;color:#c4d3cb;margin-top:7px;overflow-wrap:anywhere}
+#truth{color:var(--mint)}
+.legend{padding-bottom:12px;border-bottom:1px solid #39524a;color:#b8cdc3}
+.path{display:grid;grid-template-columns:110px 1fr 110px 96px;align-items:center;gap:20px;margin-top:15px}
+.name,.result{text-transform:capitalize;font-size:18px;font-weight:600}
+.track{background:#30483e;height:11px;border-radius:2px}
+.fill{height:100%;border-radius:2px;background:var(--mint)}
+.path:nth-child(2) .fill{background:#f1a46d}
+.path:nth-child(3) .fill{background:#f2e8c8}
+.path small{color:#c4d3cb;font-size:13px;display:block;margin-top:4px}
+.time{text-align:right}
+.result.good{color:var(--mint)}
+.result.bad{color:#ffb086}
+nav{padding:6px 0 20px;border-bottom:1px solid var(--line)}
+nav>div,.switch{display:flex;gap:6px;align-items:center}
+#count{font:14px Consolas,monospace;min-width:72px;text-align:center}
+.row{margin:22px 0 10px}
+table{width:100%;border-collapse:collapse;text-align:right;font-size:17px}
+td,th{border-bottom:1px solid var(--line);padding:10px}
+th{font-size:13px;font-weight:600;color:var(--muted)}
+td:first-child,th:first-child{text-align:left;text-transform:capitalize}
+td:first-child{font-weight:600}
+tbody tr:nth-child(2){background:#e5eee6}
+.note{font-size:14px;margin-top:12px}
+#takeaway{font-size:17px;color:var(--ink);margin-top:12px}
+@media(max-width:850px){.panel{grid-template-columns:140px 1fr;gap:18px;padding:18px}.path{gap:10px;grid-template-columns:85px 1fr 79px 76px}.name,.result,.time{font-size:15px}}
+@media(max-width:680px){.panel{display:block;padding:14px}figure{display:flex;gap:16px;align-items:center;margin-bottom:14px}#photo{width:96px}
+.path{grid-template-columns:1fr 1fr 1fr;gap:4px}.line{grid-column:1/-1;grid-row:2}.result{text-align:center}.path small{font-size:12px}
+table{font-size:13px}td,th{padding:8px 3px}th{font-size:11px;overflow-wrap:anywhere}nav{justify-content:center}header{font-size:10px}}
+</style></head><body><main>
+<header><span>LSI Design Contest 2027 &nbsp; / &nbsp; Class 1 · Level 3</span><span>XC7S25 &nbsp;·&nbsp; RTL simulation &nbsp;·&nbsp; 125 MHz</span></header>
+<h1>Think fast, <i class="accent">think slow.</i></h1>
+<p>One chip, three ways to classify the same photo. A second pass adds the scores from a mirrored view.</p>
+<section class="panel" aria-label="Recorded predictions">
+<figure><img id="photo" alt="32 × 32 classifier input"><figcaption><span id="filename"></span><br>32 × 32 RGB</figcaption></figure>
+<div><div class="legend"><span class="tag">Core time per image</span><strong id="truth"></strong></div>
+<div id="paths" aria-live="polite"></div></div></section>
+<nav><div><select id="filter" aria-label="Filter images"></select></div>
+<small id="source"></small>
+<div><button id="prev" aria-label="Previous photo">←</button><span id="count"></span><button id="next" aria-label="Next photo">→</button></div></nav>
+<div class="row"><h2>Accuracy and throughput</h2><div class="switch" id="sets"></div></div>
+<table><thead><tr><th>Mode</th><th>Correct</th><th>Mirrored</th><th>Mean core<br>time</th><th>Single image<br>with SPI</th><th>Streamed<br>images/s</th></tr></thead><tbody id="metrics"></tbody></table>
+<p id="takeaway"></p>
+<p class="note" id="scope"></p>
+<p class="note">SPI columns use a separate 64-image STL-10 run with 25 MHz writes and 5 MHz status reads. The simulation includes transfers, polling and pipeline drain. It excludes preprocessing, host delays and physical board timing.</p>
+<script>
+const data = /*DATA*/;
+const el=id=>document.getElementById(id), modes=data.modes;
+const routes=['Layer 3','Layer 4','Layer 6','Layer 6 + mirror'];
+const ms=n=>n.toFixed(3)+' ms', pct=n=>(100*n).toFixed(2)+'%';
+const filters=[
+ ['All photos',()=>true],
+ ['Predictions differ',r=>new Set(modes.map(m=>r.results[m].cls)).size>1],
+ ['Selective mirrored',r=>r.results.selective.exit===4],
+ ['Adaptive exited early',r=>r.results.adaptive.exit<3],
+ ['Any mistake',r=>r.label && modes.some(m=>r.results[m].cls!==r.label)]
+];
+const groups=filters.map(([title,f],i)=>{
+  const rows=data.rows.filter(f), opt=new Option(title+' ('+rows.length+')',i);
+  opt.disabled=!rows.length; el('filter').add(opt); return rows;
+});
+el('source').textContent=data.samples;
+let group=groups[0], index=Math.max(0,group.indexOf(groups[1][0]));
+function render(){
+  const row=group[index];
+  el('photo').src='data:image/png;base64,'+row.png;
+  el('truth').textContent=row.label?'Label · '+row.label:'Unlabeled';
+  el('filename').textContent=row.name;
+  el('count').textContent=(index+1)+' / '+group.length;
+  el('paths').replaceChildren(...modes.map(mode=>{
+    const v=row.results[mode], div=document.createElement('div');
+    const match=!row.label?'':v.cls===row.label?'good':'bad';
+    div.className='path';
+    div.innerHTML='<div class="name">'+mode+'</div><div class="line"><div class="track"><div class="fill" style="width:'+
+      100*v.cycles/row.results.accuracy.cycles+'%"></div></div><small>'+routes[v.exit-1]+' · '+v.cycles.toLocaleString('en-US')+
+      ' cycles</small></div><div class="result '+match+'">'+v.cls+(match==='good'?' ✓':match==='bad'?' ×':'')+
+      '</div><div class="time">'+ms(v.cycles/(1000*data.mhz))+'</div>';
+    return div;
+  }));
+}
+function step(n){index=(index+n+group.length)%group.length;render()}
+el('prev').onclick=()=>step(-1); el('next').onclick=()=>step(1);
+el('filter').onchange=e=>{group=groups[e.target.value];index=0;render()};
+document.onkeydown=e=>{if(e.target.tagName!=='SELECT' && ['ArrowLeft','ArrowRight'].includes(e.key))step(e.key==='ArrowLeft'?-1:1)};
+function dataset(name){
+  const d=data.datasets[name], a=d.accuracy, s=d.selective;
+  for(const b of el('sets').children)b.setAttribute('aria-pressed',b.textContent===name);
+  el('metrics').replaceChildren(...modes.map(m=>{
+    const r=d[m], spi=data.spi[m], tr=document.createElement('tr');
+    for(const v of [m,pct(r.accuracy),pct(r.exit_counts[3]/d.images),ms(r.compute_ms),ms(spi.single_mean_ms),Math.round(spi.stream_fps)])
+      tr.insertCell().textContent=v;
+    return tr;
+  }));
+  el('takeaway').textContent='Selective used '+Math.round(100*(1-s.compute_ms/a.compute_ms))+
+    '% less mean compute time than accuracy mode and got '+(a.correct-s.correct)+' fewer images right out of '+d.images.toLocaleString('en-US')+'.';
+  el('scope').textContent=name+' · The first three metrics exclude potential training matches above 0.90 thumbnail correlation. The photo replay is independent of the selected benchmark.';
+}
+for(const name of Object.keys(data.datasets)){
+  const button=document.createElement('button');button.textContent=name;button.onclick=()=>dataset(name);el('sets').append(button)
+}
+render();dataset('STL-10');
+</script></main></body></html>
