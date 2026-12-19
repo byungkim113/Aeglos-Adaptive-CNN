@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Careful when quiet, fast when busy · ZERO7</title>
+<style>
+*{box-sizing:border-box}
+:root{--paper:#f5f6f1;--ink:#122822;--muted:#52655d;--line:#cad5cc;--auto:#b4501a;--fast:#2a78d6;--careful:#1b7f5a}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.4 'Segoe UI',Arial,sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1240px,94%);margin:8px auto 8px}
+h1,h2,p{margin:0}
+h1{font:normal clamp(28px,3.4vw,44px)/1.15 Georgia,serif;letter-spacing:-.03em}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:8px 24px;flex-wrap:wrap}
+header p,.note,small{color:var(--muted);font-size:14px}
+button{font:600 15px 'Segoe UI',sans-serif;border-radius:6px;background:transparent;color:inherit;border:1px solid var(--line);padding:8px 14px;cursor:pointer}
+button:hover{border-color:var(--ink)}
+button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #e38a42;outline-offset:3px}
+.bar{background:var(--ink);color:#fff;border-radius:12px;padding:12px 22px;margin:8px 0;display:grid;grid-template-columns:150px minmax(180px,1fr) auto;gap:10px 26px;align-items:center}
+#rate{font-size:44px;font-weight:600;line-height:1}
+.bar small{color:#c4d3cb}
+input[type=range]{width:100%;height:32px;accent-color:#f1a46d;cursor:pointer}
+.ends{display:flex;justify-content:space-between}
+.group{display:flex;gap:6px;flex-wrap:wrap}
+.bar button{border-color:#4d675e}.bar button:hover{border-color:#fff}
+.bar button[aria-pressed=true]{background:#fff;color:var(--ink);border-color:#fff}
+.body{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:32px;align-items:start}
+.chip{display:grid;grid-template-columns:84px minmax(0,1fr) 112px;gap:6px 18px;padding:14px 0;border-top:1px solid var(--line)}
+.chip:first-child{border-top:0;padding-top:4px}
+.photo{width:84px;height:84px;border-radius:6px;image-rendering:pixelated;background-color:#e3e8e1}
+.name{font-size:19px;font-weight:600;display:flex;align-items:center;gap:8px}
+.key{width:14px;height:14px;border-radius:3px;flex:none}
+.say{font-size:15px;min-height:21px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.track{display:grid;grid-template-columns:67838fr 38484fr 37363fr 138935fr;gap:2px;margin-top:7px}
+.cell{height:12px;background:#dbe2da;overflow:hidden}
+.cell:first-child{border-radius:3px 0 0 3px}.cell:last-child{border-radius:0 3px 3px 0}
+.fill{height:100%;width:0}
+.stage{font-size:12px;line-height:1.25;color:var(--muted);margin-top:3px}
+.stage b{display:block;color:var(--ink);font-size:13px}
+.score{text-align:right}
+.score b{display:block;font-size:32px;line-height:1.1}
+h2{font-size:18px;margin-bottom:2px}
+svg{display:block;width:100%;height:auto;overflow:visible}
+svg text{font:13px 'Segoe UI',sans-serif;fill:var(--muted)}
+svg .lab{fill:var(--ink);font-weight:600}
+.plot{position:relative}
+#tip{position:absolute;pointer-events:none;background:#fff;border:1px solid var(--line);border-radius:6px;padding:8px 10px;font-size:13px;box-shadow:0 2px 8px #12282222;white-space:nowrap}
+#tip[hidden]{display:none}
+#tip span{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px}
+#verdict{font-size:16px;margin:6px 0;min-height:45px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin-top:8px;text-align:right}
+td,th{padding:5px 6px;border-bottom:1px solid var(--line)}td:first-child,th:first-child{text-align:left}
+summary{cursor:pointer;font-size:14px;font-weight:600}
+.foot{border-top:1px solid var(--line);margin-top:8px;padding-top:6px}
+@media(max-width:940px){.body{grid-template-columns:1fr;gap:20px}.bar{grid-template-columns:130px 1fr}.bar .groups{grid-column:1/-1}}
+@media(max-width:560px){.bar{grid-template-columns:1fr;padding:14px}.chip{grid-template-columns:56px minmax(0,1fr) 78px;gap:6px 10px}.photo{width:56px;height:56px}.score b{font-size:23px}.stage{font-size:11px}.say{white-space:normal}}
+.groups{display:grid;gap:8px}
+</style></head><body><main>
+<header><h1>Careful when quiet. Fast when busy.</h1><p>Circuit simulation, XC7S25 at 125 MHz. No physical board.</p></header>
+<section class="bar" aria-label="Traffic controls">
+<div><div id="rate"></div><small>photos per second</small></div>
+<div><input id="slider" type="range" min="250" max="950" step="10" value="250" aria-label="Photos per second"><div class="ends"><small>Quiet</small><small>Busy</small></div></div>
+<div class="groups"><div class="group" id="loads"><button data-load="250">Quiet</button><button data-load="800">Busy</button><button data-load="bursts">Bursts</button></div>
+<div class="group" id="speeds"><button data-speed="0.005">Slow motion</button><button data-speed="1">Real time</button><button id="pause" aria-pressed="false">Pause</button></div></div>
+</section>
+<div class="body">
+<section id="chips" aria-label="Three chips on the same traffic"></section>
+<section aria-label="Simulated results">
+<h2>Photos answered correctly, by traffic</h2><small>% of all photos sent. A missed photo counts as wrong.</small>
+<div class="plot"><svg id="chart" viewBox="0 0 470 300" role="img" aria-label="Correct answers against photos per second for three chips. The values are in the table below."></svg><div id="tip" hidden></div></div>
+<p id="verdict"></p>
+<details><summary>All simulated results</summary><table id="table"></table></details>
+</section></div>
+<p class="note foot">The same trained network and the same photos go to all three chips. The chart is the simulated circuit on 3,116 STL-10 test photos per point. The live scores on the left restart when the traffic changes and settle after a few thousand.</p>
+</main>
+<script>
+/*SIM*/
+</script>
+<script>
+const D = /*DATA*/;
+const SHEET = "/*SHEET*/";
+const CLASSES = ['cat', 'dog', 'deer', 'horse'], $ = id => document.getElementById(id);
+const CHIPS = [
+  {mode:'auto', run:'auto', name:'Self-switching', color:'var(--auto)'},
+  {mode:'fast', run:'fast', name:'Always fast', color:'var(--fast)'},
+  {mode:'careful', run:'accuracy', name:'Always careful', color:'var(--careful)'}];
+const STAGES = ['3 layers', '4 layers', '6 layers', 'mirrored second look'];
+const WIDTH = CYC.map((c, i) => c - (i ? CYC[i-1] : 0));
+const LOADS = [250, 430, 500, 600, 700, 800, 900, 950];
+let load = 250, speed = 0.005, paused = false, now = 0, last = 0, nextAt = 0, id = 0, burstStart = 0, lastDraw = 0;
+
+const sheet = document.createElement('style');
+sheet.textContent = `.photo{background-image:url(${SHEET})}`;
+document.head.append(sheet);
+for (const c of CHIPS) {
+  c.sim = new Chip(c.mode, D.photos);
+  c.el = document.createElement('article');
+  c.el.className = 'chip';
+  c.el.innerHTML = `<div class="photo" role="img" aria-label="Current photo"></div>
+    <div><div class="name"><span class="key" style="background:${c.color}"></span>${c.name}</div><div class="say"></div>
+    <div class="track">${STAGES.map(s => `<div><div class="cell"><div class="fill" style="background:${c.color}"></div></div><div class="stage"><b></b>${s}</div></div>`).join('')}</div></div>
+    <div class="score"><b></b><small>correct</small><br><small class="missed"></small></div>`;
+  c.q = s => c.el.querySelector(s);
+  c.fills = [...c.el.querySelectorAll('.fill')]; c.shares = [...c.el.querySelectorAll('.stage b')];
+  $('chips').append(c.el);
+}
+
+const rateNow = () => load !== 'bursts' ? load : Math.floor((id - burstStart) / 50) % 2 ? 950 : 250;
+function resetScores() {
+  for (const c of CHIPS) Object.assign(c, {from:id, right:0, missed:0, settled:0, recent:[], shown:null, note:null});
+}
+function setLoad(v) {
+  load = v; burstStart = id;
+  nextAt = Math.min(nextAt, now + HZ / rateNow());          // a busier link takes effect at once
+  resetScores();
+  if (v !== 'bursts') $('slider').value = v;
+  for (const b of document.querySelectorAll('[data-load]')) b.setAttribute('aria-pressed', b.dataset.load === String(v));
+  drawMarker(); verdict(); draw();
+}
+function setSpeed(v) {
+  speed = v;
+  for (const b of document.querySelectorAll('[data-speed]')) b.setAttribute('aria-pressed', +b.dataset.speed === v);
+}
+
+function advance(cycles) {
+  now += cycles;
+  while (nextAt <= now) {
+    const t = Math.round(nextAt);
+    for (const c of CHIPS) c.sim.arrive(id, t);
+    id++; nextAt += HZ / rateNow();
+  }
+  for (const c of CHIPS) c.sim.run(now, (f, exit, t) => {
+    const code = D.photos[f.id % D.photos.length], cls = classAt(code, exit), ok = cls === truth(code);
+    c.recent.push(exit); if (c.recent.length > 200) c.recent.shift();
+    c.shown = {id:f.id, exit, cls, ok, t};
+    if (f.id >= c.from) { c.settled++; if (ok) c.right++; }
+  }, (f, t) => { if (f.id >= c.from) { c.settled++; c.missed++; } c.note = {t}; });
+}
+
+const pos = i => { const k = i % D.photos.length, cols = D.cols, rows = Math.ceil(D.photos.length / cols);
+  return [`${k % cols / (cols - 1) * 100}% ${Math.floor(k / cols) / (rows - 1) * 100}%`, `${cols * 100}% ${rows * 100}%`]; };
+function draw() {
+  $('rate').textContent = rateNow();
+  for (const c of CHIPS) {
+    const s = c.sim, slow = speed < 1, n = c.settled, total = c.recent.length;
+    const photo = slow && s.cur ? s.cur.id : c.shown ? c.shown.id : null;
+    if (photo !== null) { const [p, z] = pos(photo); c.q('.photo').style.backgroundPosition = p; c.q('.photo').style.backgroundSize = z; }
+    // Slow motion: progress on this photo. Real time: average depth of the recent answers.
+    const done = slow ? (s.cur ? Math.max(0, now - s.t0) : 0) : total ? c.recent.reduce((a, e) => a + CYC[e-1], 0) / total : 0;
+    c.fills.forEach((f, i) => { const before = i ? CYC[i-1] : 0; f.style.width = 100 * Math.min(1, Math.max(0, (done - before) / WIDTH[i])) + '%'; });
+    c.shares.forEach((b, i) => { b.textContent = total ? Math.round(100 * c.recent.filter(e => e === i + 1).length / total) + '%' : '–'; });
+    let say = 'Waiting for a photo';
+    if (!slow) say = total ? `Average ${(done / 125e3).toFixed(2)} ms per photo` : '';
+    else if (c.note && now - c.note.t < 1.5e5) say = '✕ Missed a photo: both buffers full';
+    else if (c.shown) { const r = c.shown; say = `${r.ok ? '✓' : '✕'} Last answer: ${CLASSES[r.cls]}${r.ok ? '' : `, but it was a ${CLASSES[truth(D.photos[r.id % D.photos.length])]}`}`; }
+    c.q('.say').textContent = say;
+    c.q('.score b').textContent = n ? (100 * c.right / n).toFixed(1) + '%' : '–';
+    c.q('.missed').textContent = n ? `${(100 * c.missed / n).toFixed(0)}% missed` : '';
+  }
+}
+function frame(t) {
+  const dt = Math.min(0.1, (t - last) / 1000); last = t;
+  if (!paused) {
+    advance(dt * HZ * speed);
+    // Real time is far faster than the eye, so refresh it four times a second.
+    if (speed < 1 || t - lastDraw > 250) { draw(); lastDraw = t; }
+  }
+  requestAnimationFrame(frame);
+}
+
+// Chart
+const X = v => 42 + (v - 250) / 700 * 410, Y = v => 262 - (v - 30) / 60 * 244;
+const at = (c, l) => D.runs[l + '/s'][c.run][0];
+function drawChart() {
+  let h = '';
+  for (const v of [30, 45, 60, 75, 90]) h += `<line x1="42" x2="452" y1="${Y(v)}" y2="${Y(v)}" stroke="#dbe2da"/><text x="34" y="${Y(v)+4}" text-anchor="end">${v}${v === 90 ? '%' : ''}</text>`;
+  for (const v of [250, 430, 600, 800, 950]) h += `<text x="${X(v)}" y="282" text-anchor="middle">${v}</text>`;
+  h += `<text x="247" y="299" text-anchor="middle">photos per second</text>`;
+  for (const c of [CHIPS[2], CHIPS[1], CHIPS[0]]) {
+    // "Always fast" is a wide line, so it stays visible where the self-switching line lies on top of it.
+    const w = c.mode === 'fast' ? 7 : 2.5;
+    h += `<polyline fill="none" stroke-linejoin="round" style="stroke:${c.color}" stroke-width="${w}" ${c.mode === 'fast' ? 'opacity=".55"' : ''} points="${LOADS.map(l => X(l) + ',' + Y(at(c, l))).join(' ')}"/>`;
+    if (c.mode !== 'fast') h += LOADS.map(l => `<circle cx="${X(l)}" cy="${Y(at(c, l))}" r="4" style="fill:${c.color}" stroke="#f5f6f1" stroke-width="1.5"/>`).join('');
+  }
+  h += `<text class="lab" x="${X(255)}" y="${Y(86)}">Self-switching</text><text class="lab" x="${X(255)}" y="${Y(74.5)}">Always fast</text><text class="lab" x="${X(610)}" y="${Y(60)}">Always careful</text>`;
+  h += `<g id="marker"></g><line id="hover" y1="18" y2="262" stroke="#52655d" stroke-dasharray="3 3" visibility="hidden"/>`;
+  $('chart').innerHTML = h;
+  $('table').innerHTML = '<thead><tr><th>Photos per second</th>' + CHIPS.map(c => `<th>${c.name}</th>`).join('') + '</tr></thead><tbody>' +
+    [...LOADS.map(l => l + '/s'), 'bursts 250<->950', 'random 500/s mean'].map(k => `<tr><td>${{'bursts 250<->950':'Bursts, 250 and 950', 'random 500/s mean':'Random, 500 average'}[k] || parseInt(k)}</td>` +
+    CHIPS.map(c => `<td>${D.runs[k][c.run][0].toFixed(1)}%</td>`).join('') + '</tr>').join('') + '</tbody>';
+}
+function drawMarker() {
+  $('marker').innerHTML = (load === 'bursts' ? [250, 950] : [load]).map(v => `<line x1="${X(v)}" x2="${X(v)}" y1="18" y2="262" stroke="#122822" stroke-width="1.5"/><path d="M${X(v)-6} 10h12l-6 8z" fill="#122822"/>`).join('');
+}
+function verdict() {
+  const near = load === 'bursts' ? null : LOADS.reduce((a, b) => Math.abs(b - load) < Math.abs(a - load) ? b : a);
+  const r = D.runs[near ? near + '/s' : 'bursts 250<->950'], [a, f, c] = CHIPS.map(k => r[k.run][0].toFixed(1) + '%');
+  $('verdict').textContent = `Simulated ${near ? `at ${near} per second` : 'on bursts of 250 and 950 per second'}: self-switching ${a}, always fast ${f}, always careful ${c}.`;
+}
+$('chart').addEventListener('pointermove', e => {
+  const box = $('chart').getBoundingClientRect(), x = (e.clientX - box.left) / box.width * 470;
+  const l = LOADS.reduce((a, b) => Math.abs(X(b) - x) < Math.abs(X(a) - x) ? b : a);
+  $('hover').setAttribute('x1', X(l)); $('hover').setAttribute('x2', X(l)); $('hover').setAttribute('visibility', 'visible');
+  const tip = $('tip'); tip.hidden = false;
+  tip.innerHTML = `<b>${l} per second</b>` + CHIPS.map(c => `<br><span style="background:${c.color}"></span>${at(c, l).toFixed(1)}% ${c.name.toLowerCase()}`).join('');
+  const px = X(l) / 470 * box.width;
+  tip.style.left = (px > box.width / 2 ? px - tip.offsetWidth - 12 : px + 12) + 'px'; tip.style.top = box.height * .46 + 'px';
+});
+$('chart').addEventListener('pointerleave', () => { $('tip').hidden = true; $('hover').setAttribute('visibility', 'hidden'); });
+
+$('slider').addEventListener('input', e => setLoad(+e.target.value));
+for (const b of document.querySelectorAll('[data-load]')) b.onclick = () => setLoad(b.dataset.load === 'bursts' ? 'bursts' : +b.dataset.load);
+for (const b of document.querySelectorAll('[data-speed]')) b.onclick = () => { setSpeed(+b.dataset.speed); draw(); };
+$('pause').onclick = () => { paused = !paused; $('pause').setAttribute('aria-pressed', paused); };
+resetScores(); drawChart(); setSpeed(speed); setLoad(250);
+requestAnimationFrame(t => { last = t; frame(t); });
+</script></body></html>

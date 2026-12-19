@@ -387,7 +387,7 @@
     1723
    ],
    "mean_latency_ms": 3.89635642019733,
-   "model_disagreements": 18
+   "model_disagreements": 0
   },
   {
    "load": "900/s",
@@ -451,7 +451,7 @@
     1532
    ],
    "mean_latency_ms": 3.9656564804177545,
-   "model_disagreements": 16
+   "model_disagreements": 0
   },
   {
    "load": "950/s",
@@ -515,7 +515,7 @@
     1451
    ],
    "mean_latency_ms": 3.9953370861474844,
-   "model_disagreements": 14
+   "model_disagreements": 0
   },
   {
    "load": "1000/s",
@@ -579,7 +579,7 @@
     1379
    ],
    "mean_latency_ms": 4.021191147208121,
-   "model_disagreements": 12
+   "model_disagreements": 0
   },
   {
    "load": "bursts 250<->950",

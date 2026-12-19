@@ -1,0 +1,113 @@
+{
+ "dataset": "Open Images V7 validation+test, 250 photos per class, rules in train/fetch_openimages.py",
+ "params_sha256": "9743dd85134d1c17959e01e2a1a55b4497a7d4d1f5cdd11144acc402d1e8b488",
+ "views": {
+  "whole": {
+   "careful": {
+    "correct": 868,
+    "pct": 86.8,
+    "interval_95": [
+     84.6,
+     88.8
+    ]
+   },
+   "fast": {
+    "correct": 839,
+    "pct": 83.9,
+    "interval_95": [
+     81.5,
+     86.0
+    ]
+   },
+   "careful_only_right": 50,
+   "fast_only_right": 21,
+   "per_class_careful": {
+    "cat": 88.8,
+    "dog": 82.4,
+    "deer": 88.8,
+    "horse": 87.2
+   },
+   "confusion_careful_rows_true": [
+    [
+     222,
+     22,
+     4,
+     2
+    ],
+    [
+     27,
+     206,
+     5,
+     12
+    ],
+    [
+     13,
+     10,
+     222,
+     5
+    ],
+    [
+     10,
+     9,
+     13,
+     218
+    ]
+   ]
+  },
+  "subject": {
+   "careful": {
+    "correct": 867,
+    "pct": 86.7,
+    "interval_95": [
+     84.5,
+     88.7
+    ]
+   },
+   "fast": {
+    "correct": 847,
+    "pct": 84.7,
+    "interval_95": [
+     82.3,
+     86.8
+    ]
+   },
+   "careful_only_right": 47,
+   "fast_only_right": 27,
+   "per_class_careful": {
+    "cat": 89.6,
+    "dog": 82.4,
+    "deer": 86.4,
+    "horse": 88.4
+   },
+   "confusion_careful_rows_true": [
+    [
+     224,
+     20,
+     4,
+     2
+    ],
+    [
+     32,
+     206,
+     3,
+     9
+    ],
+    [
+     12,
+     15,
+     216,
+     7
+    ],
+    [
+     11,
+     9,
+     9,
+     221
+    ]
+   ]
+  }
+ },
+ "photos": 1000,
+ "similar_to_training_over_0.90": 16,
+ "rtl": "every class, exit and logit equal to the integer model, both views and both modes"
+}

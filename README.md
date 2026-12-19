@@ -155,6 +155,31 @@ The offline replay embeds 32×32 inputs and RTL predictions. To replay a local f
 The lower table always uses the saved benchmark results. Use `node twin/test_showcase.cjs` with
 Playwright and Chrome to test the default replay.
 
+### Traffic-slider demo
+
+```bash
+.venv/Scripts/python twin/verify_governor.py --workers 12   # RTL results shown in the chart
+.venv/Scripts/python twin/slider.py                         # open build/slider.html offline
+.venv/Scripts/python twin/verify_slider.py                  # page timing == RTL under moving traffic (needs Node)
+```
+
+The page sends the same photos to three chips: self-switching, always fast and always careful. It replays recorded
+answers with a timing model. It is a simulation, not a board.
+
+### Fresh photo test
+
+Put the Open Images V7 `validation-bbox.csv` and `test-bbox.csv` in `data/openimages`, from
+`https://storage.googleapis.com/openimages/v5/{validation,test}-annotations-bbox.csv`. The set is for reporting only.
+
+```bash
+.venv/Scripts/python train/fetch_openimages.py   # 250 photos per class, rules fixed in the script
+.venv/Scripts/python train/eval_fresh.py         # integer model -> build/fresh_photos.json
+.venv/Scripts/python twin/verify_fresh.py        # the same photos through the RTL
+```
+
+On 1,000 photos: careful 86.8% (95% interval 84.6 to 88.8%), fast without the mirrored look 83.9%. Some photos that
+Open Images labels deer show antelope, and 16 closely resemble a training image at thumbnail size.
+
 ## Installing Vivado (needed for the mandatory XC7S25 synthesis report)
 1. Create a free AMD account, then download the **Vivado 2025.2 Unified Web Installer (Windows)** from AMD's
    Downloads page.

@@ -20,6 +20,7 @@ HZ = 125e6
 FAST = (163932, 116272, 32209)
 SELECTIVE = 76303
 ALWAYS = (1 << 31) - 2
+GAP_BUSY, GAP_IDLE = 1, 2                  # cycles from the previous answer, or from commit when idle, to frame start
 
 # name: (early-exit gate, second-look start gate, cancel gate, second-look threshold)
 # gates: always / never / rx = a frame is arriving or waiting / full = a complete frame is waiting
@@ -60,6 +61,7 @@ def simulate(arr, M, OK, policy, trace=None):
         t_c = rx[1] if rx else INF
         t_e = t0 + CYC[stage] if cur is not None else INF
         t = min(t_a, t_c, t_e)
+        gap = GAP_IDLE
         if t == t_e:                       # engine first: an answer frees the bank on the same cycle
             m, done = M[:, cur], None
             if stage < 2:
@@ -86,9 +88,9 @@ def simulate(arr, M, OK, policy, trace=None):
             if trace is not None:
                 trace.append((cur, done + 1, t))
             correct += OK[done][cur]; answered += 1; used[done] += 1; lat += t - arr[cur]
-            cur = None
+            cur, gap = None, GAP_BUSY
         if cur is None and waiting:
-            cur, t0, stage = waiting.pop(0), t, 0
+            cur, t0, stage = waiting.pop(0), t + gap, 0
     return correct, answered, lat, used, cancelled
 
 

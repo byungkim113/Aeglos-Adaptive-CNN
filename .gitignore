@@ -8,6 +8,7 @@ build/*
 !build/verified_modes.json
 !build/verified_spi.json
 !build/verified_governor.json
+!build/fresh_photos.json
 !build/v3b/
 build/v3b/*
 !build/v3b/params.json
