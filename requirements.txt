@@ -1,0 +1,6 @@
+# Python 3.12. CPU-only PyTorch is enough: add --index-url https://download.pytorch.org/whl/cpu for the torch packages.
+torch==2.15.0
+torchvision==0.29.2
+numpy==2.5.4
+opencv-python==5.1.0.95
+pillow==13.0.0

@@ -1,188 +1,332 @@
-# ZERO7 adaptive-exit CNN: LSI Design Contest 2027, Class 1 Level 3
+# Self-Switching CNN Accelerator for Spartan-7
 
-A bit-exact int8 CNN accelerator for cat / dog / deer / horse (32×32) on the Spartan-7 XC7S25 (ZERO7 HAT on a
-Raspberry Pi 5), with confidence-gated early exits after layers 3, 4 and 6 (spatial-bin heads) and a mirrored retry for images
-that are still uncertain at the end (exit 4).
+**Careful when quiet, fast when busy.** An int8 image classifier in Verilog that sets its own depth from the traffic on
+its input link.
 
-## Runtime modes
+Entry for the **30th LSI Design Contest (2027), Class 1, Level 3**. It classifies 32×32 photos as cat, dog, deer or
+horse, and fits the contest's AMD Spartan-7 **XC7S25CSGA225-1** with every weight stored on the chip.
 
-The same six-layer, 16-lane design supports three policies. **Adaptive** can stop after layer 3 or 4
-and retries uncertain final predictions. **Selective** runs all six layers, then mirrors only when
-the final margin is below 76,303. **Accuracy** always runs the original and its mirror. Exit 4
-means that the FPGA added the two final score vectors before choosing a class.
+| | Result |
+|---|---|
+| Clock | **125 MHz**, timing met after routing (+0.132 ns setup slack) |
+| Area | 11,695 LUT (80.1%), 73 DSP (91.3%), 39 block RAM (86.7%) |
+| Compute time per photo | **0.54 ms** to 2.26 ms, depending on how deep the network runs |
+| Accuracy on 1,000 new photos | **86.8%** careful, 83.9% fast |
+| Verification | RTL matches the integer reference model on every photo tested |
 
-| Mode | CIFAR-10 correct (3,662) | Mean core time | STL-10 correct (3,116) | Mean core time |
-| --- | ---: | ---: | ---: | ---: |
+> **Scope.** Timing, area and power come from Vivado reports for the routed design. Accuracy and speed come from
+> cycle-accurate simulation of the RTL. The design has not been run on a physical board.
+
+![Traffic demo comparing the self-switching, always fast and always careful chips](docs/slider.png)
+
+**Try it:** download [`docs/slider.html`](docs/slider.html) and open it in a browser. It works offline with nothing to
+install.
+
+## Contents
+
+- [How it works](#how-it-works)
+- [Results](#results)
+- [Architecture](#architecture)
+- [Verification](#verification)
+- [Getting started](#getting-started)
+- [SPI interface](#spi-interface)
+- [Repository layout](#repository-layout)
+- [Limitations](#limitations)
+
+## How it works
+
+The network has six convolution layers and can answer at four points:
+
+| Exit | Work done | Cycles | Time at 125 MHz |
+|---|---|---:|---:|
+| 1 | 3 layers | 67,838 | 0.54 ms |
+| 2 | 4 layers | 106,322 | 0.85 ms |
+| 3 | All 6 layers | 143,685 | 1.15 ms |
+| 4 | All 6 layers, then a second look at the mirrored photo | 282,620 | 2.26 ms |
+
+Exits 1 and 2 are used only when the gap between the top two scores clears a calibrated threshold.
+
+The **load governor** in the FPGA decides how much work each photo gets:
+
+- **Quiet link:** run all six layers, then take the mirrored second look and add the two sets of scores.
+- **Another photo is arriving or waiting:** allow the early exits and skip the second look.
+
+The host turns the governor on once and does nothing per photo.
+
+## Results
+
+### Accuracy under load
+
+Share of **all photos sent** that were classified correctly. A dropped photo counts as wrong. Each figure uses 3,116
+STL-10 test photos sent to the simulated RTL at the stated rate, with transfers timed for a 25 MHz SPI link.
+
+| Traffic | Self-switching | Always fast | Always careful |
+|---|---:|---:|---:|
+| 250 and 430 photos/s | **82.06%** | 80.20% | **82.06%** |
+| 500 photos/s | **81.19%** | 80.20% | 68.36% |
+| 600 photos/s | **80.26%** | 80.20% | 58.76% |
+| 800 photos/s | **80.20%** | **80.20%** | 45.73% |
+| 950 photos/s | **63.32%** | 63.03% | 37.90% |
+| Bursts between 250 and 950 photos/s | **73.04%** | 71.82% | 60.30% |
+| Random arrivals, 500 photos/s mean | **70.25%** | 70.19% | 51.89% |
+
+Always fast is the strongest fixed setting. Self-switching gains about 1.9 points on it when the link is quiet and
+roughly matches it under heavy load. No single fixed setting does both. The link itself saturates near 1,000 photos/s.
+
+All runs, including a fourth mode, are in [`build/verified_governor.json`](build/verified_governor.json).
+
+### Photos the project had never used
+
+1,000 photos from Open Images V7, 250 per class. The selection rules were fixed before any result was seen, and the set
+is used only for reporting.
+
+| Mode | Correct | 95% interval |
+|---|---:|---:|
+| Careful | **86.8%** | 84.6 to 88.8% |
+| Fast | 83.9% | 81.5 to 86.0% |
+
+In careful mode, cats and deer score 88.8%, horses 87.2% and dogs 82.4%. Some photos labelled deer show antelope, and 16
+of the 1,000 closely resemble a training photo. Full results: [`build/fresh_photos.json`](build/fresh_photos.json).
+
+### Fixed modes
+
+The governor is optional. Three fixed modes are also available at run time, with no new bitstream:
+
+- **Adaptive** allows early exits and takes a second look at uncertain final answers.
+- **Selective** always runs six layers and takes a second look only when the final margin is low.
+- **Accuracy** always takes the second look.
+
+| Mode | CIFAR-10 (3,662) | Mean compute | STL-10 (3,116) | Mean compute |
+|---|---:|---:|---:|---:|
 | Adaptive | 88.83% | 0.905 ms | 80.71% | 0.970 ms |
 | Selective | 89.46% | 1.325 ms | 81.90% | 1.416 ms |
 | Accuracy | 89.57% | 2.261 ms | 82.06% | 2.261 ms |
 
-The Verilator twin matched the integer reference on all 7,200 images in **all three modes** for class, exit,
-margin and returned logits. Accuracy mode used 282,620 cycles per image. Times use the
-[routed 125 MHz clock](vivado/out_po16/impl_timing.rpt) and exclude transfers, preprocessing and
-simulation overhead. There are no physical board measurements.
+These test sets leave out photos that closely resemble a training photo (thumbnail correlation above 0.90). Counts with
+and without that filter are in [`build/verified_modes.json`](build/verified_modes.json).
 
-The table excludes images with thumbnail correlation above 0.90 against any audited training pool.
-This heuristic can miss duplicates or flag distinct images. On the retained STL-10 photos, switching
-from adaptive to selective corrected 77 errors and introduced 40. Switching from selective to accuracy
-corrected another 10 and introduced 5. The latter difference is small. The main benefit of selective
-is lower mean compute time. Its 95th percentile is still 2.261 ms. See the [full and filtered counts](build/verified_modes.json).
+### Throughput over SPI
 
-The selective threshold comes from the lower quartile of the final score margins on 2,000 calibration
-images withheld by the training script. That gives 500 retries without using labels. The actual
-retry rate depends on the input, reaching 23.94% on the filtered STL-10 subset.
+Pin-level simulation of the full design driven by the Raspberry Pi driver, using 64 photos. It excludes camera capture,
+preprocessing and host scheduling, so a real Pi may be slower.
 
-### Auto mode: depth set by link load
-
-With the load governor on (`--mode auto`, SPI command `0x06`), the FPGA picks the depth for each frame. On an idle
-link every image gets the full network and the mirrored second look. While another frame is arriving or waiting, the
-confidence exits are allowed and the second look is skipped. The host does nothing per frame.
-
-Share of **all offered** images classified correctly (dropped frames count as wrong), 3,116 filtered STL-10 images,
-real RTL with open-loop arrivals timed as 25 MHz SPI writes:
-
-| Arrivals | Auto | Fast, no mirror | Adaptive | Accuracy |
-|---|---:|---:|---:|---:|
-| 250/s and 430/s | 82.06% | 80.20% | 80.71% | 82.06% |
-| 500/s | 81.19% | 80.20% | 80.71% | 68.36% |
-| 600/s | 80.26% | 80.20% | 80.20% | 58.76% |
-| 800/s | 80.20% | 80.20% | 74.78% | 45.73% |
-| 950/s | 63.32% | 63.03% | 59.60% | 37.90% |
-| Bursts, 250 and 950/s | 73.04% | 71.82% | 70.31% | 60.30% |
-| Random, 500/s mean | 70.25% | 70.19% | 68.61% | 51.89% |
-
-"Fast, no mirror" (adaptive exits with the retry off) is the strongest fixed rival. Auto gains about 1.9 points on it
-when the link is quiet and ties it under load. No fixed setting does both. The link itself saturates near 1,000
-images/s. The rule was chosen on 2,000 withheld calibration images (`train/governor_study.py`). Cancelling a second
-look already under way was tried and removed because it did not help.
-
-Every governed answer matched the integer reference at its reported exit, including 405 second-frame arrival offsets
-around the decision points (`twin/verify_governor.py`, [results](build/verified_governor.json)). The 16-lane build
-meets 125 MHz with +0.132 ns setup slack, 11,695 LUT (80.1%), 73 DSP and 39 BRAM
-([reports](vivado/out_po16_gov)). The earlier build without the governor stays in `vivado/out_po16`.
-
-### Try the demo
-
-```bash
-.venv/Scripts/python twin/demo.py --camera --mode adaptive   # M switches modes, Q quits
-.venv/Scripts/python twin/demo.py --images DIR --mode accuracy --show
-.venv/Scripts/python twin/demo.py --images DIR --compare      # per-image changes and mean compute
-python3 host/zero7_cnn.py --mode selective --images DIR --stream  # Pi, ordered batch output
-python3 host/zero7_cnn.py --mode accuracy --bench 1000       # Pi with host/modes.py alongside
-python3 host/zero7_cnn.py --mode adaptive                     # restore v3e thresholds
-```
-
-The twin defaults to adaptive. The Pi retains the board settings when both `--mode` and `--thr` are
-omitted. The three SPI threshold slots are `163932 116272 32209` for adaptive,
-`2147483647 2147483647 76303` for selective and
-`2147483647 2147483647 2147483646` for accuracy. The last slot uses the highest enabled retry
-threshold because `2147483647` disables retries.
-
-### SPI performance
-
-The [pin-level results](build/verified_spi.json) use the first 64 four-class STL-10 test images in
-dataset order. The Python Pi driver talks to Verilated `zero7_top` via simulated SPI. Each mode was
-checked sequentially and streamed, with four images repeated at the other clock alignment. The 408
-returned classes, exits and margins matched the integer reference, including in-order batch delivery.
-
-| Mode | Mean sequential round trip | Sequential images/s | Streamed images/s |
+| Mode | Round trip | One at a time | Streamed |
 |---|---:|---:|---:|
-| Adaptive | 2.048 ms | 488 | 828 |
-| Selective | 2.483 ms | 403 | 693 |
-| Accuracy | 3.320 ms | 301 | 439 |
+| Adaptive | 2.048 ms | 488 photos/s | 828 photos/s |
+| Selective | 2.483 ms | 403 photos/s | 693 photos/s |
+| Accuracy | 3.320 ms | 301 photos/s | 439 photos/s |
 
-The model includes command bytes, 25 MHz image writes, 5 MHz status reads, 45 core cycles of overhead
-per transaction, and pipeline fill and drain. The timing excludes initial mode setup, physical signal
-delays, camera capture, preprocessing and host scheduling. The driver stops on a sequence gap because
-only the latest result is readable. Physical Pi throughput may be lower.
+### FPGA implementation
 
+Vivado 2025.2, XC7S25CSGA225-1, after routing at 125 MHz.
+
+| Resource | Used | Available | Use |
+|---|---:|---:|---:|
+| LUT | 11,695 | 14,600 | 80.1% |
+| Registers | 11,115 | 29,200 | 38.1% |
+| DSP48E1 | 73 | 80 | 91.3% |
+| Block RAM (36 Kb) | 39 | 45 | 86.7% |
+
+Worst setup slack is +0.132 ns and worst hold slack is +0.030 ns, with no failing endpoints. Vivado estimates 0.622 W
+total power at medium confidence.
+
+Reports and bitstream: [`vivado/out_po16_gov`](vivado/out_po16_gov). Two earlier builds without the governor are kept
+for comparison: [16 lanes](vivado/out_po16) and [8 lanes](vivado/out_po8), which uses 4,867 LUT.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    PI["Raspberry Pi 5"] -- "photo, SPI" --> RX["SPI receiver"]
+    RX --> BUF["Two input banks"]
+    BUF --> ENG["Conv engine<br/>16 lanes × 8 MACs"]
+    ENG <--> MEM["Feature map<br/>buffers"]
+    ROM["Weights<br/>on-chip ROM"] --> ENG
+    ENG --> HEAD["Exit heads<br/>after L3, L4, L6"]
+    RX -- "arriving or waiting" --> GOV["Load governor"]
+    GOV --> SEQ["Sequencer"]
+    HEAD -- "score margin" --> SEQ
+    SEQ -- "continue, mirror or stop" --> ENG
+    SEQ --> RES["Class, exit,<br/>cycles, margin"]
+    RES -- SPI --> PI
 ```
-train/   qcnn.py (model + QAT + integer export), train.py, golden.py (bit-exact reference), gen_rtl.py
-rtl/     cnn_core.v (engine, buffers, heads, sequencer), spi_slave.v, zero7_top.v; gen/ = generated ROMs + layer table
-sim/     tb_core.v (core), tb_top.v (full system via SPI), run_core.py (runs Icarus, compares with golden)
-constraints/zero7_cnn.xdc   vivado/build.tcl   host/zero7_cnn.py (Raspberry Pi side)
-ref/     organiser files (sample xdc/verilog/python, ZERO7 guides)
-```
 
-## Flow
+- **Compute:** one engine of 128 int8 multiply-accumulates per cycle is reused for every layer. Eight lanes use DSP
+  blocks and eight use LUTs.
+- **Memory:** about 110,000 weights sit in on-chip memory, with no external RAM and no processor in the loop.
+- **Overlap:** two input banks let one photo arrive while the previous one is being classified.
+- **Pooling:** 2×2 max-pooling is fused into the engine, so full-size feature maps are never stored before pooling.
+
+| Layer | Operation | Output | Weights |
+|---|---|---|---:|
+| 1 | 3×3 conv | 32×32×16 | 432 |
+| 2 | 3×3 conv, pool | 16×16×32 | 4,608 |
+| 3 | 3×3 conv | 16×16×32 | 9,216 |
+| | *Exit 1:* 4×4 bins, fully connected | 4 | 2,048 |
+| 4 | 3×3 conv, pool | 8×8×64 | 18,432 |
+| | *Exit 2:* 2×2 bins, fully connected | 4 | 1,024 |
+| 5 | 3×3 conv | 8×8×64 | 36,864 |
+| 6 | 3×3 conv, pool | 4×4×64 | 36,864 |
+| | *Exits 3 and 4:* global sum, fully connected | 4 | 256 |
+
+The network is trained in PyTorch with quantization-aware training and distilled from a ResNet-18 teacher.
+
+## Verification
+
+Three implementations are checked against each other: the integer reference model in Python, the RTL in Verilator, and
+the full SPI system in Verilator and Icarus Verilog.
+
+| Check | Coverage | Script |
+|---|---|---|
+| Fixed modes | 7,200 photos in 3 modes: class, exit, margin and scores | `twin/verify_modes.py` |
+| Load governor | 11 traffic patterns, 4 modes, 3,116 photos each, plus 405 arrival offsets around the decision points | `twin/verify_governor.py` |
+| Fresh photos | 1,000 photos, 2 crops, 2 modes | `twin/verify_fresh.py` |
+| SPI pins | The real Pi driver against the full design, including mode changes | `twin/verify_spi.py` |
+| Malformed traffic | Bad transfers, queued photos and threshold writes during inference | `sim/run_core.py --top --stress` |
+| Demo page timing | 37,392 photo checks against the RTL under changing traffic | `twin/verify_slider.py` |
+
+Each FPGA build includes a `MANIFEST.sha256` of the exact sources used. To confirm that the bitstream matches this source:
+
 ```bash
-# 1. train (CPU is enough: ~10-15 s/epoch on 20 cores)
-.venv/Scripts/python train/teacher.py --out build/teacher2          # ResNet-18 teacher logits (held-out calib split)
-.venv/Scripts/python train/train.py --epochs 60 --qat-epochs 15 --extra cinic,stl --kd build/teacher2/logits.npz --out build/v3/params.json
-.venv/Scripts/python train/attach_heads.py --params build/v3b/params.json --exits 2:4,3:2,5:1     --kd build/teacher2/logits.npz --out build/params.json             # exit heads on the frozen integer trunk
-.venv/Scripts/python train/calib_retry.py                            # mirrored-retry threshold (held-out split)
-.venv/Scripts/python train/eval_robust.py                            # CIFAR-4 + STL-10 (benchmark only) accuracy
-.venv/Scripts/python train/gen_rtl.py                                # ROMs + layer table -> rtl/gen
-# 2. generate ROMs + layer table, then check RTL against golden (Icarus from OSS CAD Suite in ~/tools)
-.venv/Scripts/python sim/run_core.py --n 8                 # core, bit-exact check
-.venv/Scripts/python sim/run_core.py --n 2 --top --stress  # full system via SPI + malformed/oversize/streaming tests
-# 3. Vivado 2025.2 (synthesis report = mandatory deliverable)
-bash vivado/run_all.sh                                     # 8- and 16-lane builds -> vivado/out_po*/
-# 4. on the Pi 5 (SPI enabled):
-python3 host/zero7_cnn.py --mode adaptive --images /media/sd/val
+sha256sum -c vivado/out_po16_gov/MANIFEST.sha256
 ```
 
-## No board? Digital twin (the exact RTL, cycle-accurate, on your PC)
+## Getting started
+
+Commands are for Git Bash on Windows, run from the repository root.
+
+### Requirements
+
+| Tool | Needed for |
+|---|---|
+| Python 3.12 and [`requirements.txt`](requirements.txt) | Everything below |
+| [OSS CAD Suite](https://github.com/YosysHQ/oss-cad-suite-build) in `~/tools/oss-cad-suite` | Verilator and Icarus simulation |
+| WinLibs MinGW-w64 (`winget install BrechtSanders.WinLibs.POSIX.UCRT`) | Compiling the simulators |
+| Node.js | `twin/verify_slider.py` only |
+| Vivado 2025.2 with Spartan-7 support | FPGA builds only |
+
 ```bash
-bash twin/build.sh                                  # Verilator + MinGW g++ -> build/twin/cnn_twin.dll
-.venv/Scripts/python twin/verify_all.py             # RTL == golden on all 4000 test images + latency stats
-.venv/Scripts/python twin/demo.py --camera          # webcam live demo with overlay
-.venv/Scripts/python twin/demo.py --images DIR      # e.g. the organisers' validation images (cat/ dog/ ... => accuracy)
+python -m venv .venv
+.venv/Scripts/python -m pip install -r requirements.txt
 ```
 
-### Reproduce the mode comparison
-
-Start with the six-layer weights, matching RTL and a built twin. The audit needs the local CIFAR-10,
-CINIC-10 and STL-10 data. Repeat it if those datasets or their ordering change.
+### Run the simulated chip on your own photos
 
 ```bash
-.venv/Scripts/python train/audit_overlap.py
-.venv/Scripts/python train/calib_selective.py   # prints the threshold, leaves ROMs untouched
-.venv/Scripts/python twin/verify_modes.py --workers 4
-bash twin/build_spi.sh                         # Git Bash on Windows
-.venv/Scripts/python twin/verify_spi.py
-.venv/Scripts/python twin/showcase.py            # open build/showcase.html offline
+bash twin/build.sh                                            # compile the RTL into a simulator
+.venv/Scripts/python twin/demo.py --images DIR --compare      # compare the fixed modes on a folder
+.venv/Scripts/python twin/demo.py --camera                    # webcam: M changes mode, Q quits
+```
+
+Put photos in `cat/`, `dog/`, `deer/` and `horse/` subfolders to get an accuracy score.
+
+### Run the checks
+
+The datasets are not included. `train/train.py` downloads CIFAR-10. Place STL-10 in `data/stl10_binary` and CINIC-10 in
+`data/cinic`. STL-10 is needed for most checks, and CINIC-10 for training and the overlap audit.
+
+```bash
+bash twin/build.sh && bash twin/build_spi.sh
+.venv/Scripts/python train/audit_overlap.py                   # find test photos that resemble training photos
 .venv/Scripts/python twin/test_modes.py -v
+.venv/Scripts/python twin/verify_modes.py --workers 4
+.venv/Scripts/python twin/verify_governor.py --workers 8
+.venv/Scripts/python twin/verify_spi.py
+.venv/Scripts/python sim/run_core.py --n 8
 .venv/Scripts/python sim/run_core.py --n 2 --top --stress --mode accuracy --clkmhz 125 --sclk 20,20 --sclk-status 100,100
 ```
 
-The last command tests the SPI path in Icarus with 25 MHz writes and 5 MHz reads, including
-malformed transfers, queued frames and a threshold update during inference. Simulation builds
-its own tables under `sim/out` to preserve the routed inputs.
-
-The offline replay embeds 32×32 inputs and RTL predictions. To replay a local folder, use
-`twin/showcase.py --images DIR --out build/local.html`. Parent folder names supply optional labels.
-The lower table always uses the saved benchmark results. Use `node twin/test_showcase.cjs` with
-Playwright and Chrome to test the default replay.
-
-### Traffic-slider demo
+For the fresh photo test, put `validation-annotations-bbox.csv` and `test-annotations-bbox.csv` from
+`https://storage.googleapis.com/openimages/v5/` in `data/openimages` as `validation-bbox.csv` and `test-bbox.csv`:
 
 ```bash
-.venv/Scripts/python twin/verify_governor.py --workers 12   # RTL results shown in the chart
-.venv/Scripts/python twin/slider.py                         # open build/slider.html offline
-.venv/Scripts/python twin/verify_slider.py                  # page timing == RTL under moving traffic (needs Node)
+.venv/Scripts/python train/fetch_openimages.py                # download the 1,000 photos
+.venv/Scripts/python train/eval_fresh.py                      # score the integer model
+.venv/Scripts/python twin/verify_fresh.py                     # repeat through the RTL
 ```
 
-The page sends the same photos to three chips: self-switching, always fast and always careful. It replays recorded
-answers with a timing model. It is a simulation, not a board.
-
-### Fresh photo test
-
-Put the Open Images V7 `validation-bbox.csv` and `test-bbox.csv` in `data/openimages`, from
-`https://storage.googleapis.com/openimages/v5/{validation,test}-annotations-bbox.csv`. The set is for reporting only.
+### Rebuild the demo pages
 
 ```bash
-.venv/Scripts/python train/fetch_openimages.py   # 250 photos per class, rules fixed in the script
-.venv/Scripts/python train/eval_fresh.py         # integer model -> build/fresh_photos.json
-.venv/Scripts/python twin/verify_fresh.py        # the same photos through the RTL
+.venv/Scripts/python twin/slider.py                           # build/slider.html
+.venv/Scripts/python twin/verify_slider.py
+.venv/Scripts/python twin/showcase.py                         # build/showcase.html
 ```
 
-On 1,000 photos: careful 86.8% (95% interval 84.6 to 88.8%), fast without the mirrored look 83.9%. Some photos that
-Open Images labels deer show antelope, and 16 closely resemble a training image at thumbnail size.
+[`docs/replay.html`](docs/replay.html) is a second offline page that compares the fixed modes photo by photo.
 
-## Installing Vivado (needed for the mandatory XC7S25 synthesis report)
-1. Create a free AMD account, then download the **Vivado 2025.2 Unified Web Installer (Windows)** from AMD's
-   Downloads page.
-2. In the installer pick **Vivado → Vivado ML Standard** (free) and under devices tick **only 7 Series → Spartan-7**
-   (keeps the install around 30 GB instead of 100+). Default path `C:\AMDDesignTools\2025.2\Vivado`.
-3. Then from the repo root in a terminal: `C:\AMDDesignTools\2025.2\Vivado\bin\vivado.bat -mode batch -source vivado/build.tcl`
+### Build for the FPGA
+
+```bash
+bash vivado/run_all.sh                                        # 8 and 16 lanes, into vivado/out_po8 and vivado/out_po16
+```
+
+This replaces the reports in those two folders. Set `VIVADO` if the script cannot find `vivado.bat`.
+
+### Retrain the network
+
+The trained weights are already in `build/params.json`, and the matching ROM files are in `rtl/gen`. These steps train a
+new set in `build/retrain` and leave the originals alone. New weights will not match the saved ones exactly.
+
+```bash
+mkdir -p build/retrain
+.venv/Scripts/python train/teacher.py --extra cinic,stl --out build/retrain/teacher
+.venv/Scripts/python train/train.py --epochs 60 --qat-epochs 15 --extra cinic,stl \
+    --kd build/retrain/teacher/logits.npz --out build/retrain/trunk.json
+.venv/Scripts/python train/attach_heads.py --params build/retrain/trunk.json --exits 2:4,3:2,5:1 \
+    --kd build/retrain/teacher/logits.npz --out build/retrain/params.json
+.venv/Scripts/python train/calib_retry.py --params build/retrain/params.json
+```
+
+To use the new weights, copy `build/retrain/params.json` over `build/params.json` and run `train/gen_rtl.py`. Then rebuild
+the simulators and the FPGA design, and repeat the checks.
+
+### Run on a Raspberry Pi 5
+
+The driver has been tested only against the simulated SPI pins. Enable SPI, then copy `host/zero7_cnn.py` and
+`host/modes.py` to the Pi.
+
+```bash
+python3 zero7_cnn.py --mode auto --images DIR --stream        # auto = load governor on
+python3 zero7_cnn.py --mode accuracy --bench 1000
+```
+
+## SPI interface
+
+SPI mode 0, most significant bit first, up to 25 MHz for writes. The driver reads status at 5 MHz. The first byte of each
+transaction selects the command:
+
+| Command | Payload | Action |
+|---|---|---|
+| `0x01` | 3,072 bytes, RGB, row by row | Send a photo |
+| `0x03` | 4 bytes | Score margin needed for exit 1 |
+| `0x04` | 4 bytes | Score margin needed for exit 2 |
+| `0x05` | 4 bytes | Take the second look when the final margin is below this |
+| `0x06` | 4 bytes | Load governor: `0` = on, `0x7FFFFFFF` = off (default) |
+| Other | None | Read status only |
+
+Multi-byte values are little-endian. `0x7FFFFFFF` disables a threshold. Every transaction also returns a 16-byte status
+frame with the class, exit, cycle count and margin. The full layout is at the top of [`rtl/zero7_top.v`](rtl/zero7_top.v).
+
+## Repository layout
+
+| Path | Contents |
+|---|---|
+| `rtl/` | Verilog: CNN core, SPI receiver, top level. `gen/` holds the generated weights and layer table |
+| `train/` | Training, quantization, integer reference model, calibration and evaluation |
+| `twin/` | Verilator simulators, demos and verification scripts |
+| `sim/` | Icarus testbenches and power simulation |
+| `vivado/` | Build scripts, reports and bitstreams |
+| `constraints/` | Pin and timing constraints |
+| `host/` | Raspberry Pi driver and mode presets |
+| `build/` | Trained weights and saved results |
+| `docs/` | Offline demo pages and images |
+| `ref/` | Files supplied by the contest organisers |
+
+## Limitations
+
+- **No board measurements.** Signal integrity, real power and Raspberry Pi scheduling are untested.
+- **Small accuracy gain.** Self-switching helps most on a quiet link and adds almost nothing under sustained load.
+- **Little spare room.** Timing slack is small and most DSP and memory blocks are in use.
+- **Cats and dogs.** Mixing these two up is the most common error.
+- **Four classes only.** The network always picks one of the four, even when the photo shows something else.
