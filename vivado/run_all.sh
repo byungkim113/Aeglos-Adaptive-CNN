@@ -15,6 +15,6 @@ for PO in 8 16; do
   rm -rf vivado/out
   "$VIVADO" -mode batch -nojournal -log "vivado/build_po$PO.log" -source vivado/build.tcl
   rm -rf "vivado/out_po$PO" && mv vivado/out "vivado/out_po$PO"
-  sha256sum "$PARAMS" rtl/gen/* rtl/*.v constraints/*.xdc > "vivado/out_po$PO/MANIFEST.sha256"   # what was built
+  sha256sum "$(realpath --relative-to="$ROOT" "$PARAMS")" rtl/gen/* rtl/*.v constraints/*.xdc > "vivado/out_po$PO/MANIFEST.sha256"   # what was built
   grep -E "WNS|Slice LUTs|DSPs|Block RAM Tile" "vivado/out_po$PO/impl_timing.rpt" "vivado/out_po$PO/impl_utilization.rpt" | head -12
 done

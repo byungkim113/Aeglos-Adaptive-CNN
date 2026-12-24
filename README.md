@@ -188,8 +188,11 @@ the full SPI system in Verilator and Icarus Verilog.
 Each FPGA build includes a `MANIFEST.sha256` of the exact sources used. To confirm that the bitstream matches this source:
 
 ```bash
-sha256sum -c vivado/out_po16_gov/MANIFEST.sha256
+.venv/Scripts/python vivado/check_manifest.py
 ```
+
+The script allows for Git changing line endings on checkout, which plain `sha256sum -c` does not. Only the final build
+matches the current source: the two earlier builds come from before the governor.
 
 ## Getting started
 
