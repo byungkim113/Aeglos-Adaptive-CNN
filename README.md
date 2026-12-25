@@ -24,6 +24,7 @@ install.
 
 ## Contents
 
+- [Vivado checklist and submission reports](vivado/SUBMISSION.md)
 - [How it works](#how-it-works)
 - [Results](#results)
 - [Architecture](#architecture)
