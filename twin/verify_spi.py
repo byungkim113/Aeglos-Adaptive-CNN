@@ -12,6 +12,7 @@ from zero7_cnn import Zero7CNN, STATUS_HZ, FPGA_HZ
 
 sys.path.insert(0, str(Path(ROOT) / "train"))
 import golden  # noqa: E402
+from governor_study import CYC  # noqa: E402
 
 BUILD = Path(ROOT) / "build"
 DLL = BUILD / "spi_twin/zero7_spi.dll"
@@ -75,27 +76,38 @@ def measure(acc, images, refs):
                 exits=np.bincount([r["exit"] for r in stream], minlength=5)[1:].tolist())
 
 
-def check_governor(images, p):
-    """Auto mode through the pins: idle link = second look, streaming = early exits, and off again afterwards."""
+def check_governor(images, p, mode="auto", phase=0):
+    """Exercise idle, back-to-back, aborted and mode-switch transactions through the pins."""
     z = golden.logits_batch(p, images)
     both = z[-1] + golden.logits_flip_final(p, images)
 
     def exact(rows):
+        if len(rows) != len(images):
+            raise ValueError(f"{mode}: missing SPI results")
         for i, r in enumerate(rows):
+            if r["exit"] not in range(1, 5) or r["magic"] != 0xA5 or r["cycles"] != CYC[r["exit"] - 1]:
+                raise ValueError(f"{mode} frame {i}: invalid status {r}")
             ref = both[i] if r["exit"] == 4 else z[r["exit"] - 1][i]
             if (r["cls"], r["margin"], r["overflow"]) != (int(ref.argmax()), golden.margin(ref), 0):
-                raise ValueError(f"auto frame {i}: {r}")
+                raise ValueError(f"{mode} frame {i}: {r}")
         return [r["exit"] for r in rows]
 
-    acc = Zero7CNN(spi=SpiTwin(0))
-    acc.set_mode("auto")
+    acc = Zero7CNN(spi=SpiTwin(phase))
+    acc.set_mode(mode)
     idle = exact([acc.classify(img, timeout=5) for img in images])
     if set(idle) != {4}:                        # status polling alone must not count as load
         raise ValueError(f"idle link exits {idle}")
     start = acc.spi.cycles()
     busy = exact(acc.classify_batch(images, timeout=5))
     fps = len(images) * FPGA_HZ / (acc.spi.cycles() - start)
-    if busy[-1] != 4 or min(busy[:-1]) > 2:
+    if mode == "four":
+        # The driver's single status poll between 25 MHz writes finishes before
+        # the cap cutoff. Both allowed early exits finish within the next write.
+        first = mode_thr(mode)[0]
+        expected = [1 if golden.margin(v) >= first else 2 for v in z[0][:-1]] + [4]
+        if busy != expected:
+            raise ValueError(f"four phase {phase}: streamed exits {busy}, expected {expected}")
+    elif busy[-1] != 4 or (len(busy) > 1 and min(busy[:-1]) > 2):
         raise ValueError(f"streamed exits {busy}")
     acc.spi.xfer3(bytes([1]) + images[0].tobytes()[:99])          # aborted transfer: no frame, and no lasting load
     if acc.classify(images[0], timeout=5)["exit"] != 4:
@@ -104,7 +116,7 @@ def check_governor(images, p):
     for img in images[:8]:
         r, ref = acc.classify(img, timeout=5), golden.infer(p, img, thr=mode_thr("adaptive"))
         if (r["cls"], r["exit"]) != (ref["cls"], ref["exit"]):
-            raise ValueError("governor still active after leaving auto")
+            raise ValueError(f"governor still active after leaving {mode}")
     return dict(images=len(images), idle_exits=np.bincount(idle, minlength=5)[1:].tolist(),
                 stream_exits=np.bincount(busy, minlength=5)[1:].tolist(), stream_fps=fps)
 
@@ -114,6 +126,7 @@ def main():
 
     ap = argparse.ArgumentParser()
     ap.add_argument("--n", type=int, default=64, help="number of consecutive STL-4 test images")
+    ap.add_argument("--four", action="store_true", help="also check four-level streaming at both SPI phases")
     args = ap.parse_args()
     images, _ = load_stl4("test")
     if not 1 <= args.n <= len(images):
@@ -145,8 +158,15 @@ def main():
                 report["alternate_phase_images_per_mode"] = n
     report["governor"] = check_governor(images, p)
     print("auto", report["governor"], flush=True)
+    if args.four:
+        report["four"] = []
+        for phase in (0, 1):
+            stats = check_governor(images, p, "four", phase)
+            report["four"].append(dict(phase=phase, **stats))
+            print("four", phase, stats, flush=True)
     if args.n == 64:
-        (BUILD / "verified_spi.json").write_text(json.dumps(report, indent=2) + "\n")
+        filename = "verified_spi_four.json" if args.four else "verified_spi.json"
+        (BUILD / filename).write_text(json.dumps(report, indent=2) + "\n")
     print("PASS: sequential and streamed SPI results matched the integer reference")
 
 

@@ -1,4 +1,4 @@
-# Vivado checklist for the contest build
+# Vivado results for the four-level governor
 
 **Use one design revision for the RTL, synthesis report and all hardware claims.** The existing
 [16-lane Auto build](out_po16_gov) at [`3e8e19c`](https://github.com/byungkim113/Aeglos-Adaptive-CNN/tree/3e8e19c1481bb44993a7c866188dd2ba4f683f4b)
@@ -6,39 +6,43 @@ is the fallback. If we keep that design, verify it with `python vivado/check_man
 Its [synthesis utilization report](out_po16_gov/synth_utilization.rpt) and
 [synthesis timing report](out_po16_gov/synth_timing.rpt) are already available.
 
-The [four-level governor](https://github.com/Richard-Y-W/LSI_Design_Contest/tree/four-level-governor)
-changes the RTL to time early exits and cap work under congestion. **Its build is pending.**
-Use the steps below if we want to submit it. A physical board is unnecessary for this flow.
+Vivado 2025.2 routed the [four-level governor](../docs/four-level.md) at **125 MHz** and generated
+the [bitstream](out_po16_four/zero7_cnn.bit) from [these sources](https://github.com/byungkim113/Aeglos-Adaptive-CNN/tree/af4cb3646d12727a0c4d958332ab2da768f73da6).
+The [original build ID](out_po16_four/REVISION.txt) is `518b0c3`. The same hardware sources are at `af4cb36` in this repository.
+Both designs target the XC7S25CSGA225-1 with 16 lanes. The candidate uses 535 fewer LUTs.
+Its estimated power is 39 mW higher. Both estimates have medium confidence and use no
+simulation activity file. Neither design has been measured on a board.
 
-## What needs Vivado
-
-- [ ] **Synthesize the candidate.** Use Vivado 2025.2 with Spartan-7 support, top `zero7_top`,
-      part `xc7s25csga225-1`, 16 lanes, the checked-in ROMs and [constraints](../constraints/zero7_cnn.xdc).
-      Check warnings, memory initialization, DSPs and block RAM. Save all three `synth_*.rpt` files.
-- [ ] **Place, optimize and route.** Confirm the 20 MHz input generates a 125 MHz core clock (8 ns).
-      Inspect `impl_timing.rpt` for setup, hold and pulse width. Require nonnegative worst slacks,
-      zero failing endpoints and no unexplained unconstrained paths. Review critical warnings and DRCs.
-      SPI pins have asynchronous exceptions. Routed core timing alone cannot verify the link.
-- [ ] **If timing fails**, inspect the worst paths, especially governor control to the sequencer.
-      Try registering control decisions earlier or adjusting placement and physical optimization.
-      Repeat simulation and the full build after any logic change. Keep the clock constraints intact.
-      If the clock or cycle counts change, recalculate both governor cutoffs and all latency figures.
-- [ ] **Compare area and estimated power.** Record the rows below from `impl_utilization.rpt`,
-      `impl_timing.rpt` and `impl_power.rpt`. Note the power confidence level and switching assumptions.
-- [ ] **Archive the candidate.** Check that bitstream generation succeeded. Keep `zero7_cnn.bit`,
-      the reports, revision and manifest in a separate folder. Review results before changing the
-      submission build. If the candidate fails, retain the original Auto build and its results.
-
-| Routed figure | Auto at `3e8e19c` | Four-level candidate |
+| Routed figure | Auto at `3e8e19c` | Four-level at `af4cb36` |
 |---|---:|---:|
-| Setup / hold slack | +0.132 / +0.030 ns | pending |
-| Slice LUTs / registers | 11,695 / 11,115 | pending |
-| DSP48E1 / block RAM tiles | 73 / 39 | pending |
-| Estimated power | 0.622 W | pending |
+| Setup / hold slack | +0.132 / +0.030 ns | +0.272 / +0.032 ns |
+| Slice LUTs / registers | 11,695 / 11,115 | 11,160 / 11,087 |
+| DSP48E1 / block RAM tiles | 73 / 39 | 73 / 39 |
+| Estimated power | 0.622 W | 0.661 W |
+
+## Evidence for the candidate
+
+- **Synthesis** — [utilization](out_po16_four/synth_utilization.rpt),
+  [hierarchy](out_po16_four/synth_utilization_hier.rpt) and [timing](out_po16_four/synth_timing.rpt).
+  Vivado loaded all three ROMs. Its 16 warnings covered a deprecated retiming flag, trimmed
+  registers and small memories implemented in registers. There were no critical warnings or errors.
+- **Implementation** — [timing](out_po16_four/impl_timing.rpt), [utilization](out_po16_four/impl_utilization.rpt)
+  and [power](out_po16_four/impl_power.rpt). The 20 MHz input produces an 8 ns core clock. Setup,
+  hold and pulse width all passed with zero failing endpoints. Worst pulse width slack was
+  +3.020 ns. There were no unconstrained internal endpoints, unrouted nets or DRC errors.
+- **Scope** — The [constraints](../constraints/zero7_cnn.xdc) exclude asynchronous SPI, result-ready
+  and LED paths from core timing. Pin simulations exercise the protocol. Electrical timing on a
+  physical board remains unverified.
+
+Check the [source manifest](out_po16_four/MANIFEST.sha256) from the repository root.
+
+```bash
+python vivado/check_manifest.py vivado/out_po16_four/MANIFEST.sha256
+```
 
 ## Build and archive once
 
-Run in Git Bash from the root of a clean checkout of `four-level-governor` with Vivado and Python
+Run in Git Bash from the root of a clean checkout of `af4cb36` with Vivado and Python
 on PATH. [build.tcl](build.tcl) runs synthesis through bitstream generation. The guard protects
 earlier runs. Use a fresh checkout if either output folder exists. The two-width `run_all.sh` flow
 replaces earlier comparison builds, so skip it for this check.

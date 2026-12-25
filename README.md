@@ -1,11 +1,14 @@
 # Self-Switching CNN Accelerator for Spartan-7
 
-> **Experimental four-level governor.** See the [design and replay results](docs/four-level.md)
-> and [Vivado checklist](vivado/SUBMISSION.md). Try the [offline comparison](docs/contest.html)
-> or [run your own folder of photos](docs/four-level.md#photo-demo). The original Auto build at
-> [`3e8e19c`](https://github.com/byungkim113/Aeglos-Adaptive-CNN/tree/3e8e19c1481bb44993a7c866188dd2ba4f683f4b) is the fallback.
-> The FPGA reports, bitstream, verified results and slider below describe that original design.
-> The new RTL still needs synthesis, implementation and full twin verification.
+> **Four-level governor at 125 MHz.** The [routed candidate](vivado/SUBMISSION.md) uses
+> 11,160 LUTs (76.44%) and has +0.272 ns setup slack. The [pin simulation](build/verified_spi_four.json)
+> streamed 956 photos/s with the Pi driver. In [RTL simulation](build/verified_four.json)
+> at 950 photos/s, four-level dropped 0 of 3,116 photos and Auto dropped 669.
+> See the [traffic comparison](docs/four-level.md),
+> try the [RTL-checked demo](docs/contest.html) or [run your own photos](docs/four-level.md#photo-demo).
+> Download the [build package](build/zero7-four-518b0c3.zip) or use the
+> [new bitstream](vivado/out_po16_four/zero7_cnn.bit) with `--mode four`.
+> The tables and slider below describe the original [Auto fallback](vivado/out_po16_gov) at `3e8e19c`.
 
 **Careful when quiet, fast when busy.** An int8 image classifier in Verilog that sets its own depth from the traffic on
 its input link.
@@ -193,15 +196,14 @@ the full SPI system in Verilator and Icarus Verilog.
 | Malformed traffic | Bad transfers, queued photos and threshold writes during inference | `sim/run_core.py --top --stress` |
 | Demo page timing | 37,392 photo checks against the RTL under changing traffic | `twin/verify_slider.py` |
 
-Each FPGA build includes a `MANIFEST.sha256` of the exact sources used. Check the Auto bitstream on the
-original revision (`3e8e19c`) with
+Each FPGA build includes a `MANIFEST.sha256` of the sources used. Check the four-level build here.
 
 ```bash
-.venv/Scripts/python vivado/check_manifest.py
+.venv/Scripts/python vivado/check_manifest.py vivado/out_po16_four/MANIFEST.sha256
 ```
 
-The script allows for Git changing line endings on checkout. On this branch the existing Auto manifest
-should flag the changed RTL. Follow the [candidate build steps](vivado/SUBMISSION.md) for a new manifest.
+The script allows for Git changing line endings on checkout. To verify the original Auto sources,
+run the same command without the manifest argument on revision `3e8e19c`.
 
 ## Getting started
 
@@ -243,7 +245,7 @@ bash twin/build.sh && bash twin/build_spi.sh
 .venv/Scripts/python twin/test_modes.py -v
 .venv/Scripts/python twin/verify_modes.py --workers 4
 .venv/Scripts/python twin/verify_governor.py --four --workers 8  # candidate report in build/verified_four.json
-.venv/Scripts/python twin/verify_spi.py
+.venv/Scripts/python twin/verify_spi.py --four                # separate report in build/verified_spi_four.json
 .venv/Scripts/python sim/run_core.py --n 8
 .venv/Scripts/python sim/run_core.py --n 2 --top --stress --mode accuracy --clkmhz 125 --sclk 20,20 --sclk-status 100,100
 ```
@@ -260,6 +262,7 @@ For the fresh photo test, put `validation-annotations-bbox.csv` and `test-annota
 ### Rebuild the demo pages
 
 ```bash
+.venv/Scripts/python twin/contest.py --rtl                    # build/contest.html
 .venv/Scripts/python twin/slider.py                           # build/slider.html
 .venv/Scripts/python twin/verify_slider.py
 .venv/Scripts/python twin/showcase.py                         # build/showcase.html

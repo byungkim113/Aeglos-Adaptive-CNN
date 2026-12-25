@@ -8,6 +8,9 @@ build/*
 !build/verified_modes.json
 !build/verified_spi.json
 !build/verified_governor.json
+!build/verified_four.json
+!build/verified_spi_four.json
+!build/zero7-four-518b0c3.zip
 !build/fresh_photos.json
 !build/v3b/
 build/v3b/*

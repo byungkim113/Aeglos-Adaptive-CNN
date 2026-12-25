@@ -36,32 +36,61 @@ The host waits for free banks. The open-loop replay below deliberately keeps off
 | `steady` | Six layers once when busy and both views when quiet | Yes |
 | `auto` | Confidence exits whenever busy | Yes |
 | `capped` | Auto with the second exit threshold set to zero | Yes |
-| `four` | Timed early exits and congestion cap, register `0x06 = 4` | **Requires a rebuild** |
+| `four` | Timed early exits and congestion cap, register `0x06 = 4` | No |
 
-The older bitstream treats value 4 as Auto. Use the [Vivado checklist](../vivado/SUBMISSION.md)
-before attributing area, timing or power to this candidate.
+Use the [four-level bitstream](../vivado/out_po16_four/zero7_cnn.bit) for `four`. The older
+bitstream treats value 4 as Auto. The [routed build](../vivado/SUBMISSION.md) meets 125 MHz
+with 73 DSPs, 39 block RAM tiles and 11,160 LUTs.
 
-## Open-loop timing replay
+### Streaming with the Pi driver
 
-Correct out of 3,116 offered STL-10 photos. Each drop counts as incorrect. These are **event-model
-estimates** from the recorded decisions in [the traffic slider](slider.html). The policies were
-explored on these data. They need independent evaluation for any generalization claim.
+The [pin simulation](../build/verified_spi_four.json) ran the Pi driver against `zero7_top`
+using the first 64 STL-4 test photos in dataset order. With 25 MHz writes and 5 MHz status reads,
+the driver streamed **956.2 photos/s** in four-level mode and **906.3 photos/s** in Auto.
+The driver waits for free banks. These rates exclude physical delays and host scheduling.
+
+At both SPI clock alignments, four-level took exit 1 on 19 photos and exit 2 on 44.
+The last photo got both views. When sent individually, all 64 got both views. The test
+also checks aborted transfers and switching back to Adaptive. This is a throughput check
+on a small batch. The open-loop comparison below measures the cost of missed arrivals.
+
+## Open-loop traffic
+
+The [Verilator core report](../build/verified_four.json) covers 11 schedules and four policies.
+All 44 runs matched the event model on which photos were dropped and which exit answered.
+Every returned class, margin and cycle count matched the integer reference and expected
+exit timing. The separate two-frame sweep tested 405 arrival offsets and reached all four exits.
+
+The table counts correct answers out of 3,116 offered STL-10 photos, with each drop counted
+as incorrect. Each policy sees the same order and arrival schedule. We explored the policies
+on these photos, so these results need independent evaluation before generalizing to new data.
 
 | Traffic | Single | Auto | Capped | Four-level | Drops, Auto → four-level |
 |---|---:|---:|---:|---:|---:|
 | 250/s | 2,530 | 2,557 | 2,557 | 2,557 | 0 → 0 |
+| 430/s | 2,530 | 2,557 | 2,557 | 2,557 | 0 → 0 |
+| 500/s | 2,530 | 2,530 | 2,530 | 2,530 | 0 → 0 |
+| 600/s | 2,530 | 2,501 | 2,368 | 2,530 | 0 → 0 |
+| 700/s | 2,530 | 2,499 | 2,372 | 2,530 | 0 → 0 |
 | 800/s | 2,530 | 2,499 | 2,372 | 2,530 | 0 → 0 |
 | 900/s | 2,115 | 2,466 | 2,372 | 2,480 | 40 → 0 |
 | 950/s | 1,690 | 1,973 | 2,372 | 2,372 | 669 → 0 |
+| 1,000/s | 1,690 | 1,973 | 2,372 | 2,372 | 669 → 0 |
 | 50-photo bursts at 250 and 950/s | 2,113 | 2,276 | 2,469 | 2,469 | 334 → 0 |
 | Random, 500/s mean | 2,009 | 2,189 | 2,412 | 2,429 | 415 → 40 |
 
+Four-level tied or beat Auto on total correct answers across all 11 schedules. Capped
+matched four-level at 950/s, 1,000/s and during bursts. Under random arrivals Capped
+dropped 14 fewer photos but got 17 fewer correct answers.
+
 At 800/s the four-level policy takes **2.134 ms** on average from arrival to answer, up from
 1.861 ms. At 950/s, accuracy among answered photos falls from **80.63% to 76.12%**. The gain
-of 399 correct answers comes from processing more inputs. The [CSV](traffic_replay.csv) includes
-both denominators, drop counts, exit counts, mean latency and 95th percentile latency.
+of 399 correct answers comes from processing more inputs. With random arrivals the governor
+still drops 40 photos, and mean latency rises from 2.67 to 2.75 ms. The [event replay](traffic_replay.csv)
+uses recorded decisions from [the slider](slider.html) and includes both denominators, drop
+counts, exit counts, mean latency and 95th percentile latency.
 
-In 100 paired reshuffles each of the burst and random schedules, four-level beat Auto on
+In 100 paired event-model reshuffles each of the burst and random schedules, four-level beat Auto on
 correct answers in all 200. It tied Capped on every burst shuffle. On random arrivals it beat
 Capped 96 times, tied once and lost three times. Shuffling reuses the same photos.
 
@@ -135,17 +164,19 @@ nine pairs at four rates, comparing every emitted class, exit, cycle count, marg
 with the integer model. The separate cutoff bench tests the two adjacent cycles on each boundary,
 reset, a mid-frame mode write and an aborted transfer. These tests require no physical board.
 
-### Pending full RTL check
+### Full RTL checks
 
-With the existing Windows Verilator environment, STL-10 and overlap audit files, rebuild the
-twin and run the complete comparison before making claims about the candidate's RTL accuracy.
+Use the Windows Verilator environment and STL-10. The core comparison also requires the
+overlap audit files. Build both simulators after changing the RTL or ROMs.
 
 ```bash
 bash twin/build.sh
+bash twin/build_spi.sh
 .venv/Scripts/python twin/verify_governor.py --four --workers 6
+.venv/Scripts/python twin/verify_spi.py --four
+.venv/Scripts/python twin/contest.py --rtl --out build/contest.html
 ```
 
-This sweeps arrivals around both cutoffs and the last head and compares Four, Auto, Capped and
-Single on all loads. A disagreement must be resolved before using the results. A complete run
-writes `build/verified_four.json` separately from the original report. Vivado still needs to
-[build and time the new design](../vivado/SUBMISSION.md).
+The core test sweeps arrivals around both cutoffs and the last head and compares Four, Auto,
+Capped and Single on all loads. The pin test drives SPI through the host driver. Both scripts
+write separate candidate reports and leave the original Auto reports in place.

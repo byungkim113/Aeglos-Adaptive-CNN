@@ -1,4 +1,5 @@
 """Regression checks for the governor model, without external datasets or a board."""
+import json
 import sys
 import unittest
 from pathlib import Path
@@ -71,6 +72,31 @@ class TrafficTests(unittest.TestCase):
         c, n, _, exits, _ = simulate(times, m, ok, POLICIES["four"])
         self.assertEqual((c, n, exits.tolist()), (20, 20, [9, 10, 0, 1]))
         self.assertLess(simulate(times, m, ok, POLICIES["gov rx/rx/never"])[1], n)
+
+    def test_replay_matches_archived_four_level_rtl(self):
+        from check_traffic import ROOT, recorded, replay
+        from governor_study import HZ, TX, arrivals
+
+        report = json.loads((ROOT / "build/verified_four.json").read_text())
+        self.assertEqual(report["core_mhz"] * 1e6, HZ)
+        self.assertEqual(report["transfer_cycles"], TX)
+        self.assertEqual(report["sweep_offsets"], 405)
+        runs = {(r["load"], r["mode"]): r for r in report["runs"]}
+        self.assertEqual(len(runs), len(report["runs"]))
+        codes, _ = recorded()
+        for name, times in arrivals(len(codes)):
+            rows = {r["mode"]: r for r in replay(codes, name, np.rint(times).astype(np.int64))}
+            for mode in ("four", "auto", "single", "capped"):
+                with self.subTest(load=name, mode=mode):
+                    rtl, model = runs.pop((name, mode)), rows[mode]
+                    self.assertEqual(rtl["model_disagreements"], 0)
+                    self.assertEqual(rtl["images"], model["offered"])
+                    self.assertEqual(rtl["correct"], model["correct"])
+                    self.assertEqual(rtl["dropped"], model["dropped"])
+                    self.assertEqual(rtl["exits"], [model[f"exit{i}"] for i in range(1, 5)])
+                    # The RTL starts a queued write on the cycle after the preceding commit.
+                    self.assertAlmostEqual(rtl["mean_latency_ms"], model["mean_ms"], delta=2 * 1000 / HZ)
+        self.assertFalse(runs)
 
 
 if __name__ == "__main__":
