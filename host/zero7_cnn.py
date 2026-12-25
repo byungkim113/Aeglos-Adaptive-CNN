@@ -5,7 +5,7 @@
                                                      # files sit in cat/ dog/ deer/ horse/ subfolders
   python3 zero7_cnn.py --camera                      # live camera with on-screen overlay
   python3 zero7_cnn.py --bench 1000                  # throughput benchmark (pipelined, double-buffered)
-  options: --mode adaptive|selective|accuracy|auto (auto = the FPGA picks the depth from link load; writes all three slots for the six-layer v3e build)
+  options: --mode adaptive|selective|accuracy|single|steady|capped|auto|four (four requires the candidate RTL and 25 MHz SPI)
            --thr T1 [T2 [T3]]  (early-exit margin thresholds, then the final head's retry threshold; omitted = keep
            FPGA defaults; 2147483647 = that decision off). Exit 4 in results = retried on the mirrored image.
            --hz 25000000 (SPI clock for images; 25 MHz = 200 MHz / 8 on the Pi 5, 5 samples per bit at the 125 MHz core clock)
@@ -223,9 +223,12 @@ def main():
     ap.add_argument("--bench", type=int)
     preset = ap.add_mutually_exclusive_group()
     preset.add_argument("--thr", type=int, nargs="+")
-    preset.add_argument("--mode", choices=MODES + (AUTO,), help="set all thresholds (otherwise retain board settings)")
+    preset.add_argument("--mode", choices=MODES + (AUTO, "single", "steady", "capped", "four"),
+                        help="set all thresholds (four requires the four-level bitstream)")
     ap.add_argument("--hz", type=int, default=25_000_000)
     args = ap.parse_args()
+    if args.mode == "four" and args.hz != 25_000_000:
+        ap.error("--mode four assumes --hz 25000000")
     if args.stream and not args.images:
         ap.error("--stream requires --images")
     if args.thr and len(args.thr) > 3:

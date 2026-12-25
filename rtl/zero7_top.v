@@ -7,7 +7,8 @@
 //   0x01 IMG : 3072 bytes RGBRGB... row-major 32x32. Committed at CS rise if complete; dropped if bank busy.
 //   0x03 THR : 4 bytes LE margin threshold for exit 1 (0x7FFFFFFF disables that exit); 0x04 = exit 2; 0x05 = final head: retry on the mirrored image if its margin is below this
 //   0x06 GOV : 4 bytes LE, 0 = load governor on, 0x7FFFFFFF = off (default). When on, the early exits and the skipped second
-//              look only apply while another frame is arriving or waiting; an idle link gets full depth.
+//              look only apply while another frame is arriving or waiting. Value 4 enables the four-level
+//              governor on the 16-lane build at 125/25 MHz. It can force exit 2 below threshold under pressure.
 //   other    : status read only
 // GPIO25 (rp_done) toggles each time a new result is available (Pi can wait on the edge instead of polling).
 `default_nettype none

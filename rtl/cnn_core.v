@@ -447,6 +447,27 @@ module cnn_core #(
     wire gov = (NH < 4) && !thr_f[96];
     reg p_any;
     always @(posedge clk) p_any <= bank_full[~rd_bank] || img_commit || img_rx;
+
+    // GOV=4 is opt-in for this 16-lane design at 125 MHz with 25 MHz SPI.
+    // A new payload needs at least 3072 * 40 clocks. If it hasn't started by
+    // FULL - PAYLOAD, all six layers fit. At roughly regular spacing the next
+    // two transfers can occupy both banks before retirement when the gap from
+    // compute start to the next payload is less than half that difference.
+    localparam [31:0] EARLY_CUTOFF = 143685 - 3072 * 40;
+    localparam [31:0] CAP_CUTOFF = EARLY_CUTOFF / 2;
+    wire four_level = (PO == 16) && (NL == 6) && (NH == 3) && (thr_f[127:96] == 32'd4);
+    reg tight, urgent;
+    always @(posedge clk) begin
+        if (rst || st == S_IDLE) begin
+            tight <= 1'b0; urgent <= 1'b0;
+        end else begin
+            if (cycles == CAP_CUTOFF) urgent <= p_any;
+            if (cycles == EARLY_CUTOFF) tight <= p_any;
+        end
+    end
+    // Recheck live pressure so an aborted transfer doesn't force an early answer.
+    wire allow_early = !gov || (p_any && (!four_level || tight));
+    wire cap_at_four = four_level && urgent && (head_sel == 1) && !h_thr_off;
     always @(posedge clk) begin
         eng_start <= 1'b0; head_start <= 1'b0;
         if (img_commit) bank_full[img_bank] <= 1'b1;
@@ -466,7 +487,7 @@ module cnn_core #(
                     end else begin layer <= layer + 1'b1; eng_start <= 1'b1; end
                 end
                 S_HEAD: if (head_done) begin
-                    if (head_sel != NH - 1 && (h_lt || (gov && !p_any))) begin
+                    if (head_sel != NH - 1 && (!allow_early || (h_lt && !cap_at_four))) begin
                         layer <= layer + 1'b1; eng_start <= 1'b1; st <= S_LAYER;
                     end else if (head_sel == NH - 1 && !flip && !h_thr_off && h_lt && !(gov && p_any)) begin
                         zsave <= {z[3], z[2], z[1], z[0]};      // not confident even at full depth: look again, mirrored

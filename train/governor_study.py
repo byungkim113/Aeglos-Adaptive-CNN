@@ -2,7 +2,8 @@
 
 An event model of the two input banks, the 25 MHz SPI link and the engine. All policies see identical arrivals. A frame
 is lost if its input bank is still occupied when its transfer starts (the RTL drops it there).
-The rule is picked on the 2,000 withheld training-pool images only (--split calib). Test splits are for reporting.
+The original Auto rule used 2,000 withheld training-pool images (--split calib). Later policies on the four-level
+branch were explored after viewing test results. Evaluate on independent data before drawing population conclusions.
 
 usage: python train/governor_study.py --split calib|stl|cifar
 """
@@ -12,12 +13,15 @@ import os
 import numpy as np
 
 import golden
-from eval_robust import ROOT, load_cifar4, load_stl4
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 TX = 3073 * 40 + 45                        # image write at 25 MHz, in 125 MHz core cycles
 CYC = (67_838, 106_322, 143_685, 282_620)  # frame start -> answer: exit 1, exit 2, final head, mirrored
 HZ = 125e6
 FAST = (163932, 116272, 32209)
+EARLY_CUTOFF = CYC[2] - 3072 * 40
+CAP_CUTOFF = EARLY_CUTOFF // 2
 SELECTIVE = 76303
 ALWAYS = (1 << 31) - 2
 GAP_BUSY, GAP_IDLE = 1, 2                  # cycles from the previous answer, or from commit when idle, to frame start
@@ -26,10 +30,13 @@ GAP_BUSY, GAP_IDLE = 1, 2                  # cycles from the previous answer, or
 # gates: always / never / rx = a frame is arriving or waiting / full = a complete frame is waiting
 POLICIES = {
     "adaptive":  ("always", "never", "never", FAST[2]),
-    "fast, no mirror": ("always", "never", "never", -1),      # the strongest fixed rival under load
+    "fast, no mirror": ("always", "never", "never", -1),
     "full, no mirror": ("never", "never", "never", -1),
     "selective": ("never", "never", "never", SELECTIVE),
     "accuracy":  ("never", "never", "never", ALWAYS),
+    "steady": ("never", "rx", "never", ALWAYS),
+    "four": ("timed", "rx", "never", ALWAYS),
+    "capped": ("cap", "rx", "never", ALWAYS),
     "gov rx/rx/rx":       ("rx", "rx", "rx", ALWAYS),
     "gov rx/rx/never":     ("rx", "rx", "never", ALWAYS),
     "gov rx/full/full":   ("rx", "full", "full", ALWAYS),
@@ -54,6 +61,12 @@ def simulate(arr, M, OK, policy, trace=None):
     def pressed(g):
         return g == "always" or (g != "never" and (bool(waiting) or (g == "rx" and rx is not None)))
 
+    def pressure_before(cutoff):
+        # Both early heads run before TX. Any waiting frame at those heads
+        # must have started before the current compute pass. The RTL samples
+        # registered link activity, so the cutoff cycle itself is excluded.
+        return bool(waiting) or (rx is not None and rx[1] - TX < t0 + cutoff)
+
     while k < n or rx or waiting or cur is not None:
         t_a = max(t, arr[k]) if k < n else INF      # a transfer delayed by the link starts now, not in the past
         if rx and k < n:
@@ -65,7 +78,14 @@ def simulate(arr, M, OK, policy, trace=None):
         if t == t_e:                       # engine first: an answer frees the bank on the same cycle
             m, done = M[:, cur], None
             if stage < 2:
-                if pressed(gate_e) and m[stage] >= FAST[stage]:
+                if gate_e == "timed":
+                    allowed = pressure_before(EARLY_CUTOFF)
+                    forced = stage == 1 and pressure_before(CAP_CUTOFF)
+                elif gate_e == "cap":
+                    allowed, forced = pressed("rx"), stage == 1
+                else:
+                    allowed, forced = pressed(gate_e), False
+                if allowed and (forced or m[stage] >= FAST[stage]):
                     done = stage
             elif stage == 2:
                 if m[2] >= rthr or pressed(gate_r):
@@ -104,6 +124,7 @@ def arrivals(n):
 
 
 def load(split):
+    from eval_robust import load_cifar4, load_stl4
     if split == "calib":
         import torch
         from train import load_cinic4, load_stl4_train

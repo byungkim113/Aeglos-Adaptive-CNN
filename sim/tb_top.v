@@ -11,6 +11,9 @@ module tb_top;
         .rp_gpio25(done_t), .led0(l0), .led1(l1), .led2(l2));
 
     integer N, n, a, k, STRESS;
+    integer period_ns;
+    reg [31:0] gov;
+    time t_start;
     reg signed [31:0] thr, thr1, thr2;
     reg [23:0] imgs [0:1024*64-1];
     reg [7:0] seq, ref_ce;
@@ -102,7 +105,23 @@ module tb_top;
         read_status;
         if (st[0] !== 8'hA5) begin $display("FAIL bad magic %h", st[0]); $finish; end
         if ({st[15], st[14], st[13], st[12]} !== thr) begin $display("FAIL thr readback"); $finish; end
-        if (STRESS == 0) begin
+        if ($value$plusargs("PERIOD=%d", period_ns)) begin
+            // Pair sent at a fixed interval. Read status between transfers only at the quiet rate.
+            if (N != 2 || !$value$plusargs("GOV=%d", gov)) $fatal(1, "pair needs N=2 and GOV");
+            cs_n = 0; #100;
+            xfer_byte(8'h06);
+            for (k = 0; k < 4; k = k + 1) xfer_byte(gov[8*k +: 8]);
+            #50 cs_n = 1; #200;
+            t_start = $time;
+            send_image(0);
+            if (period_ns >= 4000000) wait_print(1);
+            if ($time - t_start >= period_ns) $fatal(1, "transfer too long");
+            #(period_ns - ($time - t_start));
+            $display("Spacing %0d ns", $time - t_start);
+            send_image(1);
+            if (period_ns < 4000000) wait_print(1);
+            wait_print(2);
+        end else if (STRESS == 0) begin
             for (n = 0; n < N; n = n + 1) begin send_image(n); wait_print(n + 1); end
         end else begin
             // malformed traffic first: unknown command, then an image transfer aborted after 500 bytes

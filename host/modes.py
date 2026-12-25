@@ -16,7 +16,13 @@ def thresholds(mode, adaptive):
     if mode == "accuracy":
         # The final slot is special. INT_MAX disables retry altogether.
         return [DISABLED] * (len(adaptive) - 1) + [DISABLED - 1]
-    if mode == AUTO:
-        # Slot 3 = 0 turns the governor on. The exits then apply only while another frame is arriving or waiting.
-        return list(adaptive[:-1]) + [DISABLED - 1, 0]
+    if mode == "single":
+        return [DISABLED] * len(adaptive)
+    if mode == "capped":
+        return [adaptive[0], 0, DISABLED - 1, 0]
+    if mode == "steady":
+        return [DISABLED, DISABLED, DISABLED - 1, 0]
+    if mode in (AUTO, "four"):
+        # Word 4 requires the four-level RTL. Older builds interpret it as Auto.
+        return list(adaptive[:-1]) + [DISABLED - 1, 4 if mode == "four" else 0]
     raise ValueError(f"unknown inference mode {mode}")

@@ -1,5 +1,11 @@
 # Self-Switching CNN Accelerator for Spartan-7
 
+> **Experimental four-level governor.** See the [design and replay results](docs/four-level.md)
+> and [Vivado checklist](vivado/SUBMISSION.md). The original Auto build at
+> [`3e8e19c`](https://github.com/byungkim113/Aeglos-Adaptive-CNN/tree/3e8e19c1481bb44993a7c866188dd2ba4f683f4b) is the fallback.
+> The FPGA reports, bitstream, verified results and slider below describe that original design.
+> The new RTL still needs synthesis, implementation and full twin verification.
+
 **Careful when quiet, fast when busy.** An int8 image classifier in Verilog that sets its own depth from the traffic on
 its input link.
 
@@ -71,8 +77,8 @@ STL-10 test photos sent to the simulated RTL at the stated rate, with transfers 
 | Bursts between 250 and 950 photos/s | **73.04%** | 71.82% | 60.30% |
 | Random arrivals, 500 photos/s mean | **70.25%** | 70.19% | 51.89% |
 
-Always fast is the strongest fixed setting. Self-switching gains about 1.9 points on it when the link is quiet and
-roughly matches it under heavy load. No single fixed setting does both. The link itself saturates near 1,000 photos/s.
+The table compares two fixed policies. A single six-layer pass gives 81.19% at 800/s in the
+[extended replay](docs/four-level.md), ahead of both Auto and Always fast. The link saturates near 1,000 photos/s.
 
 All runs, including a fourth mode, are in [`build/verified_governor.json`](build/verified_governor.json).
 
@@ -186,14 +192,15 @@ the full SPI system in Verilator and Icarus Verilog.
 | Malformed traffic | Bad transfers, queued photos and threshold writes during inference | `sim/run_core.py --top --stress` |
 | Demo page timing | 37,392 photo checks against the RTL under changing traffic | `twin/verify_slider.py` |
 
-Each FPGA build includes a `MANIFEST.sha256` of the exact sources used. To confirm that the bitstream matches this source:
+Each FPGA build includes a `MANIFEST.sha256` of the exact sources used. Check the Auto bitstream on the
+original revision (`3e8e19c`) with
 
 ```bash
 .venv/Scripts/python vivado/check_manifest.py
 ```
 
-The script allows for Git changing line endings on checkout, which plain `sha256sum -c` does not. Only the final build
-matches the current source: the two earlier builds come from before the governor.
+The script allows for Git changing line endings on checkout. On this branch the existing Auto manifest
+should flag the changed RTL. Follow the [candidate build steps](vivado/SUBMISSION.md) for a new manifest.
 
 ## Getting started
 
@@ -261,6 +268,8 @@ For the fresh photo test, put `validation-annotations-bbox.csv` and `test-annota
 
 ### Build for the FPGA
 
+For this branch use the [isolated 16-lane build](vivado/SUBMISSION.md). The legacy width comparison command is
+
 ```bash
 bash vivado/run_all.sh                                        # 8 and 16 lanes, into vivado/out_po8 and vivado/out_po16
 ```
@@ -306,7 +315,7 @@ transaction selects the command:
 | `0x03` | 4 bytes | Score margin needed for exit 1 |
 | `0x04` | 4 bytes | Score margin needed for exit 2 |
 | `0x05` | 4 bytes | Take the second look when the final margin is below this |
-| `0x06` | 4 bytes | Load governor: `0` = on, `0x7FFFFFFF` = off (default) |
+| `0x06` | 4 bytes | `0` = Auto, `4` = four-level candidate, `0x7FFFFFFF` = off (default) |
 | Other | None | Read status only |
 
 Multi-byte values are little-endian. `0x7FFFFFFF` disables a threshold. Every transaction also returns a 16-byte status
