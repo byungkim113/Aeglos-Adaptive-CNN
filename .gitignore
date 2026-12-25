@@ -35,6 +35,14 @@ dfx_runtime.txt
 !build/teacher_r50/teacher_stats.json
 tight_setup_hold_pins.txt
 
+# Keep local submission files out of version control.
+/report/
+/[Aa]eglos*.pdf
+/[Aa]eglos*.tex
+/[Aa]eglos*.zip
+/Aeglos-*-Email/
+/Aeglos-*-Submission/
+
 # Keep team planning and slide files local.
 /PLAN.md
 /presentation/

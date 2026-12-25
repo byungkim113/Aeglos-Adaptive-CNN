@@ -1,40 +1,40 @@
 # Self-Switching CNN Accelerator for Spartan-7
 
-> **Four-level governor at 125 MHz.** The [routed candidate](vivado/SUBMISSION.md) uses
-> 11,160 LUTs (76.44%) and has +0.272 ns setup slack. The [pin simulation](build/verified_spi_four.json)
-> streamed 956 photos/s with the Pi driver. In [RTL simulation](build/verified_four.json)
-> at 950 photos/s, four-level dropped 0 of 3,116 photos and Auto dropped 669.
-> See the [traffic comparison](docs/four-level.md),
-> try the [RTL-checked demo](docs/contest.html) or [run your own photos](docs/four-level.md#photo-demo).
-> Download the [build package](build/zero7-four-518b0c3.zip) or use the
-> [new bitstream](vivado/out_po16_four/zero7_cnn.bit) with `--mode four`.
-> The tables and slider below describe the original [Auto fallback](vivado/out_po16_gov) at `3e8e19c`.
+**Team Aeglos · 30th LSI Design Contest in Hokkaido · 2027 · Class 1, Level 3**
 
-**Careful when quiet, fast when busy.** An int8 image classifier in Verilog that sets its own depth from the traffic on
-its input link.
+Byung Kim (United States Air Force Academy) and Richard Wang (University of Wisconsin-Madison)
 
-Entry for the **30th LSI Design Contest (2027), Class 1, Level 3**. It classifies 32×32 photos as cat, dog, deer or
-horse, and fits the contest's AMD Spartan-7 **XC7S25CSGA225-1** with every weight stored on the chip.
+[Offline photo demo](docs/contest.html) · [Vivado evidence](vivado/SUBMISSION.md)
 
-| | Result |
+This Verilog classifier recognizes cats, dogs, deer and horses in 32×32 RGB photos. The FPGA watches
+the next image transfer and the two input banks to decide how much work to spend on the current image.
+The four-level build targets **AMD Spartan-7 XC7S25CSGA225-1**. The 109,744 weights fit on chip.
+
+| Four-level build at `af4cb36` | Result |
 |---|---|
-| Clock | **125 MHz**, timing met after routing (+0.132 ns setup slack) |
-| Area | 11,695 LUT (80.1%), 73 DSP (91.3%), 39 block RAM (86.7%) |
-| Compute time per photo | **0.54 ms** to 2.26 ms, depending on how deep the network runs |
-| Accuracy on 1,000 new photos | **86.8%** careful, 83.9% fast |
-| Verification | RTL matches the integer reference model on every photo tested |
+| Clock after routing | 125 MHz, +0.272 ns setup and +0.032 ns hold slack |
+| Area | 11,160 LUTs, 11,087 registers, 73 DSPs, 39 block RAM tiles |
+| Core time at 125 MHz | 0.543 to 2.261 ms per photo |
+| Individual photos | 2,557/3,116 on filtered STL-10 with both views, 868/1,000 on Open Images V7 |
+| Open-loop traffic at 950/s | 2,372 correct and 0 drops, versus 1,973 correct and 669 drops with Auto |
+| Pin simulation with a waiting sender | 956.2 photos/s with four-level, 906.3/s with Auto on a 64-photo stream |
 
-> **Scope.** Timing, area and power come from Vivado reports for the routed design. Accuracy and speed come from
-> cycle-accurate simulation of the RTL. The design has not been run on a physical board.
+Vivado reports establish fit and timing. Rates and classification results come from simulation.
+The team has no physical board measurements.
 
-![Traffic demo comparing the self-switching, always fast and always careful chips](docs/slider.png)
+Download [contest.html](docs/contest.html) and open it offline. Change the input rate to see the
+class scores, selected layer, latency and baseline policies. [Run your own folder](docs/four-level.md#photo-demo)
+with NumPy and Pillow. The [photo study](docs/photo-study.md) reports a separate rehearsal and
+an experimental final classifier. The FPGA build keeps its verified weights.
 
-**Try it:** download [`docs/slider.html`](docs/slider.html) and open it in a browser. It works offline with nothing to
-install.
+The [bitstream](vivado/out_po16_four/zero7_cnn.bit) and [build archive](build/zero7-four-518b0c3.zip)
+match the four-level design. Select `--mode four`. The [Auto fallback](vivado/out_po16_gov)
+at `3e8e19c` treats that setting as Auto.
 
 ## Contents
 
 - [Vivado checklist and submission reports](vivado/SUBMISSION.md)
+- [Rehearsal with unfamiliar photos](docs/photo-study.md)
 - [How it works](#how-it-works)
 - [Results](#results)
 - [Architecture](#architecture)
@@ -55,38 +55,51 @@ The network has six convolution layers and can answer at four points:
 | 3 | All 6 layers | 143,685 | 1.15 ms |
 | 4 | All 6 layers, then a second look at the mirrored photo | 282,620 | 2.26 ms |
 
-Exits 1 and 2 are used only when the gap between the top two scores clears a calibrated threshold.
+The host selects `four` once. The FPGA samples pressure at 10,402 and 20,805 clocks from the
+start of inference and checks for live activity again at each decision.
 
-The **load governor** in the FPGA decides how much work each photo gets:
+| Traffic | Policy |
+|---|---|
+| Quiet | Run six layers and add the scores from a mirrored pass. |
+| Moderate | Run six layers once if the next transfer comes late. |
+| Heavy | Allow a confident answer at layer 3 or 4, otherwise finish layer 6. |
+| Extreme | Take a confident layer 3 answer or stop at layer 4 regardless of confidence. |
 
-- **Quiet link:** run all six layers, then take the mirrored second look and add the two sets of scores.
-- **Another photo is arriving or waiting:** allow the early exits and skip the second look.
-
-The host turns the governor on once and does nothing per photo.
+The [control logic and timing derivation](docs/four-level.md) explain how the cutoffs depend on
+the 125 MHz core and 25 MHz SPI. The [original slider](docs/slider.html) shows the older Auto policy.
 
 ## Results
 
 ### Accuracy under load
 
-Share of **all photos sent** that were classified correctly. A dropped photo counts as wrong. Each figure uses 3,116
-STL-10 test photos sent to the simulated RTL at the stated rate, with transfers timed for a 25 MHz SPI link.
+Correct answers as a percentage of all 3,116 offered STL-10 test photos. Each policy sees the
+same arrivals and photo order in Verilator. Each drop counts as incorrect. Single always runs
+six layers once. Auto permits confidence exits whenever busy. Capped also stops at layer 4
+when busy. Four-level uses the two cutoffs.
 
-| Traffic | Self-switching | Always fast | Always careful |
-|---|---:|---:|---:|
-| 250 and 430 photos/s | **82.06%** | 80.20% | **82.06%** |
-| 500 photos/s | **81.19%** | 80.20% | 68.36% |
-| 600 photos/s | **80.26%** | 80.20% | 58.76% |
-| 800 photos/s | **80.20%** | **80.20%** | 45.73% |
-| 950 photos/s | **63.32%** | 63.03% | 37.90% |
-| Bursts between 250 and 950 photos/s | **73.04%** | 71.82% | 60.30% |
-| Random arrivals, 500 photos/s mean | **70.25%** | 70.19% | 51.89% |
+| Offered traffic | Single | Auto | Capped | Four-level |
+|---|---:|---:|---:|---:|
+| 250/s | 81.19% | 82.06% | 82.06% | **82.06%** |
+| 430/s | 81.19% | 82.06% | 82.06% | **82.06%** |
+| 500/s | 81.19% | 81.19% | 81.19% | **81.19%** |
+| 600/s | 81.19% | 80.26% | 75.99% | **81.19%** |
+| 700/s | 81.19% | 80.20% | 76.12% | **81.19%** |
+| 800/s | 81.19% | 80.20% | 76.12% | **81.19%** |
+| 900/s | 67.88% | 79.14% | 76.12% | **79.59%** |
+| 950/s | 54.24% | 63.32% | 76.12% | **76.12%** |
+| 1,000/s | 54.24% | 63.32% | 76.12% | **76.12%** |
+| Bursts at 250 and 950/s | 67.81% | 73.04% | 79.24% | **79.24%** |
+| Random, 500/s mean | 64.47% | 70.25% | 77.41% | **77.95%** |
 
-The table compares two fixed policies. A single six-layer pass gives 81.19% at 800/s in the
-[extended replay](docs/four-level.md), ahead of both Auto and Always fast. The link saturates near 1,000 photos/s.
+At 950/s, four-level got 399 more correct answers than Auto while accuracy on answered photos fell
+from 80.63% to 76.12%. Capped tied four-level at that rate but lost 158 correct answers at 800/s.
+At 800/s four-level matched Single, with mean arrival-to-answer time of 2.134 ms versus Auto's
+1.861 ms. The policies were explored on these same photos.
 
-All runs, including a fourth mode, are in [`build/verified_governor.json`](build/verified_governor.json).
+See the [44 RTL runs](build/verified_four.json), [latencies and reshuffles](docs/four-level.md#open-loop-traffic)
+and [original Auto comparison](build/verified_governor.json).
 
-### Photos the project had never used
+### Open Images V7
 
 1,000 photos from Open Images V7, 250 per class. The selection rules were fixed before any result was seen, and the set
 is used only for reporting.
@@ -101,7 +114,8 @@ of the 1,000 closely resemble a training photo. Full results: [`build/fresh_phot
 
 ### Fixed modes
 
-The governor is optional. Three fixed modes are also available at run time, with no new bitstream:
+The shared classifier also supports three fixed modes. On filtered STL-10, **Selective saves
+37.4% of mean core time** compared with always mirroring, for five fewer correct answers in 3,116.
 
 - **Adaptive** allows early exits and takes a second look at uncertain final answers.
 - **Selective** always runs six layers and takes a second look only when the final margin is low.
@@ -127,22 +141,24 @@ preprocessing and host scheduling, so a real Pi may be slower.
 | Selective | 2.483 ms | 403 photos/s | 693 photos/s |
 | Accuracy | 3.320 ms | 301 photos/s | 439 photos/s |
 
+The [four-level pin simulation](build/verified_spi_four.json) also streams these images with
+the driver waiting for free banks. Both tested SPI clock alignments reached 956.2 photos/s
+and produced 19 layer 3 answers, 44 layer 4 answers and one mirrored result.
+
 ### FPGA implementation
 
 Vivado 2025.2, XC7S25CSGA225-1, after routing at 125 MHz.
 
 | Resource | Used | Available | Use |
 |---|---:|---:|---:|
-| LUT | 11,695 | 14,600 | 80.1% |
-| Registers | 11,115 | 29,200 | 38.1% |
-| DSP48E1 | 73 | 80 | 91.3% |
-| Block RAM (36 Kb) | 39 | 45 | 86.7% |
+| LUT | 11,160 | 14,600 | 76.44% |
+| Registers | 11,087 | 29,200 | 37.97% |
+| DSP48E1 | 73 | 80 | 91.25% |
+| Block RAM (36 Kb) | 39 | 45 | 86.67% |
 
-Worst setup slack is +0.132 ns and worst hold slack is +0.030 ns, with no failing endpoints. Vivado estimates 0.622 W
-total power at medium confidence.
-
-Reports and bitstream: [`vivado/out_po16_gov`](vivado/out_po16_gov). Two earlier builds without the governor are kept
-for comparison: [16 lanes](vivado/out_po16) and [8 lanes](vivado/out_po8), which uses 4,867 LUT.
+Worst setup slack is +0.272 ns and worst hold slack is +0.032 ns with zero failing endpoints.
+Vivado estimates 0.661 W with medium confidence. The [implementation reports](vivado/out_po16_four)
+and [comparison against Auto](vivado/SUBMISSION.md) describe the constraints and power assumptions.
 
 ## Architecture
 
@@ -194,7 +210,9 @@ the full SPI system in Verilator and Icarus Verilog.
 | Fresh photos | 1,000 photos, 2 crops, 2 modes | `twin/verify_fresh.py` |
 | SPI pins | The real Pi driver against the full design, including mode changes | `twin/verify_spi.py` |
 | Malformed traffic | Bad transfers, queued photos and threshold writes during inference | `sim/run_core.py --top --stress` |
-| Demo page timing | 37,392 photo checks against the RTL under changing traffic | `twin/verify_slider.py` |
+| Original slider timing | 37,392 photo checks against the RTL under changing traffic | `twin/verify_slider.py` |
+| Four-level offline demo | 64 photos across 5 schedules and 6 policies | `twin/contest.py --rtl` |
+| Photo rehearsal | First visible observation per class with both classifier heads in mirrored mode | `sim/check_rehearsal.py` |
 
 Each FPGA build includes a `MANIFEST.sha256` of the sources used. Check the four-level build here.
 
@@ -225,6 +243,10 @@ python -m venv .venv
 ```
 
 ### Run the simulated chip on your own photos
+
+For a local report from a folder, use `python twin/contest.py --images DIR --out build/contest.html`.
+This uses the integer and traffic models. Add `--rtl` after building the Verilator twin to verify the
+generated report. For the live Verilator demo, use these commands.
 
 ```bash
 bash twin/build.sh                                            # compile the RTL into a simulator
@@ -304,7 +326,7 @@ The driver has been tested only against the simulated SPI pins. Enable SPI, then
 `host/modes.py` to the Pi.
 
 ```bash
-python3 zero7_cnn.py --mode auto --images DIR --stream        # auto = load governor on
+python3 zero7_cnn.py --mode four --images DIR --stream        # requires the four-level bitstream
 python3 zero7_cnn.py --mode accuracy --bench 1000
 ```
 
@@ -319,7 +341,7 @@ transaction selects the command:
 | `0x03` | 4 bytes | Score margin needed for exit 1 |
 | `0x04` | 4 bytes | Score margin needed for exit 2 |
 | `0x05` | 4 bytes | Take the second look when the final margin is below this |
-| `0x06` | 4 bytes | `0` = Auto, `4` = four-level candidate, `0x7FFFFFFF` = off (default) |
+| `0x06` | 4 bytes | `0` = Auto, `4` = four-level governor, `0x7FFFFFFF` = off (default) |
 | Other | None | Read status only |
 
 Multi-byte values are little-endian. `0x7FFFFFFF` disables a threshold. Every transaction also returns a 16-byte status
@@ -337,13 +359,13 @@ frame with the class, exit, cycle count and margin. The full layout is at the to
 | `constraints/` | Pin and timing constraints |
 | `host/` | Raspberry Pi driver and mode presets |
 | `build/` | Trained weights and saved results |
-| `docs/` | Offline demo pages and images |
+| `docs/` | Offline demo pages, traffic replays and photo study |
 | `ref/` | Files supplied by the contest organisers |
 
 ## Limitations
 
 - **No board measurements.** Signal integrity, real power and Raspberry Pi scheduling are untested.
-- **Small accuracy gain.** Self-switching helps most on a quiet link and adds almost nothing under sustained load.
+- **Accuracy under load.** The layer 4 cap can admit low-confidence predictions. Capped ties four-level on some workloads.
 - **Little spare room.** Timing slack is small and most DSP and memory blocks are in use.
-- **Cats and dogs.** Mixing these two up is the most common error.
+- **Unfamiliar photos.** Cat/dog swaps account for 206 of 559 errors on filtered STL-10 in Accuracy mode. The [separate field-photo rehearsal](docs/photo-study.md) also shows difficulty with small and partly visible animals.
 - **Four classes only.** The network always picks one of the four, even when the photo shows something else.
