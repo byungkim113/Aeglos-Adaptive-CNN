@@ -39,6 +39,16 @@ class TrafficTests(unittest.TestCase):
                 simulate([0, TX + GAP_IDLE + gap], m, np.ones((4, 2), int), POLICIES["four"], trace)
                 self.assertEqual([r[1] for r in trace], [expected, 4], (gap, i))
 
+    def test_verilator_sweep_expectations(self):
+        from governor_study import CAP_CUTOFF, EARLY_CUTOFF, GAP_IDLE
+        from verify_governor import expected_first_exit
+        for mode, gap, expected in [("four", CAP_CUTOFF - 1, 2), ("four", CAP_CUTOFF, 3),
+                                    ("auto", CAP_CUTOFF - 1, 3), ("four", 200000, 4)]:
+            self.assertEqual(expected_first_exit(mode, GAP_IDLE + gap, [1, 1]), expected)
+        for gap, expected in [(EARLY_CUTOFF - 1, 1), (EARLY_CUTOFF, 3)]:
+            self.assertEqual(expected_first_exit("four", GAP_IDLE + gap, [300000, 1]), expected)
+        self.assertEqual(expected_first_exit("four", GAP_IDLE + CAP_CUTOFF, [1, 300000]), 2)
+
     def test_recorded_predictions(self):
         from check_traffic import recorded, replay
         codes, reference = recorded()

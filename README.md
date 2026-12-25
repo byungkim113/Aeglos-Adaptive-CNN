@@ -1,7 +1,8 @@
 # Self-Switching CNN Accelerator for Spartan-7
 
 > **Experimental four-level governor.** See the [design and replay results](docs/four-level.md)
-> and [Vivado checklist](vivado/SUBMISSION.md). The original Auto build at
+> and [Vivado checklist](vivado/SUBMISSION.md). Try the [offline comparison](docs/contest.html)
+> or [run your own folder of photos](docs/four-level.md#photo-demo). The original Auto build at
 > [`3e8e19c`](https://github.com/byungkim113/Aeglos-Adaptive-CNN/tree/3e8e19c1481bb44993a7c866188dd2ba4f683f4b) is the fallback.
 > The FPGA reports, bitstream, verified results and slider below describe that original design.
 > The new RTL still needs synthesis, implementation and full twin verification.
@@ -241,7 +242,7 @@ bash twin/build.sh && bash twin/build_spi.sh
 .venv/Scripts/python train/audit_overlap.py                   # find test photos that resemble training photos
 .venv/Scripts/python twin/test_modes.py -v
 .venv/Scripts/python twin/verify_modes.py --workers 4
-.venv/Scripts/python twin/verify_governor.py --workers 8
+.venv/Scripts/python twin/verify_governor.py --four --workers 8  # candidate report in build/verified_four.json
 .venv/Scripts/python twin/verify_spi.py
 .venv/Scripts/python sim/run_core.py --n 8
 .venv/Scripts/python sim/run_core.py --n 2 --top --stress --mode accuracy --clkmhz 125 --sclk 20,20 --sclk-status 100,100

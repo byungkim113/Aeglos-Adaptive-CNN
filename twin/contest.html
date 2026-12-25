@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ZERO7 · Inference under load</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#12332e;--wine:#a33a22;--muted:#506660;--border:#cbd6ce;--paper:#f6f6ef;--mint:#adf0c9}
+body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.4 system-ui,sans-serif}
+main{width:min(1120px,94%);margin:24px auto 36px}
+header,.line,nav,.navkeys,.choice{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+header,.line,nav{justify-content:space-between}
+header{font:600 12px/1.5 ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;border-bottom:1px solid var(--border);padding-bottom:14px}
+header strong{display:flex;align-items:center;gap:10px}
+.logo{display:inline-block;width:25px;height:17px;transform:skew(-18deg);background:repeating-linear-gradient(90deg,#12332e 0 5px,transparent 5px 9px)}
+h1{font:normal clamp(32px,4.3vw,55px)/1.02 Georgia,serif;letter-spacing:-.045em;margin:0}
+h1 i{color:var(--wine)}
+h2,p,figure{margin:0}
+h2{font:normal 28px/1.2 Georgia,serif;letter-spacing:-.03em}
+p,.small,footer{color:var(--muted);font-size:14px}
+.intro{margin:25px 0 20px}
+.intro p{margin-top:8px}
+button{border:1px solid #b4c5bb;background:transparent;color:inherit;cursor:pointer;font:600 14px system-ui;padding:9px 15px;border-radius:6px}
+button:hover{border-color:var(--wine)}
+button[aria-pressed=true],button.primary{background:var(--ink);color:white;border-color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:3px solid #e38a42;outline-offset:3px}
+.lab{background:var(--ink);color:white;border-radius:13px;display:grid;grid-template-columns:220px 1fr;gap:30px;padding:24px}
+.images{display:grid;gap:12px;align-content:center}
+.images.two{grid-template-columns:1fr 1fr;align-items:center}
+figure{min-width:0}
+figure[hidden]{display:none}
+img{display:block;width:100%;aspect-ratio:1;object-fit:contain;border-radius:6px;background:#20463e}
+#input{image-rendering:pixelated}
+.two figcaption{font-size:12px}
+figcaption{padding-top:6px;font-size:13px;color:#c9e3d7;overflow-wrap:anywhere}
+.details{min-width:0;display:grid;gap:15px;align-content:center}
+.kicker{color:var(--mint);text-transform:uppercase;font:600 12px/1.4 ui-monospace,monospace;letter-spacing:.1em}
+#name{color:#d3e4d8;font-size:13px;overflow-wrap:anywhere}
+#prediction{font:normal 42px/1.05 Georgia,serif;text-transform:capitalize}
+#route{color:var(--mint);font-size:17px}
+#time{font:500 19px ui-monospace,monospace}
+#routeText{font-size:14px;color:#c9ded5}
+#stages{display:grid;grid-template-columns:repeat(6,1fr) 1.55fr;gap:5px}
+#stages span{text-align:center;border:1px solid #43635d;padding:7px 0;border-radius:4px;font:500 14px ui-monospace,monospace;color:#bdd4cc}
+#stages .on{background:var(--mint);color:var(--ink);border-color:var(--mint)}
+#stages .on:last-child{background:#ffd09a;border-color:#ffd09a}
+#scores{font:13px/1.6 ui-monospace,monospace;color:#c9ded5;display:flex;flex-wrap:wrap;gap:3px 18px}
+nav{padding:14px 0;margin-bottom:12px;gap:14px}
+nav button{padding:7px 12px}
+#position{font:14px ui-monospace,monospace;min-width:70px;text-align:center}
+input{flex:1;accent-color:#19644b;min-width:120px}
+.metrics{padding:8px 0}
+table{width:100%;border-collapse:collapse;text-align:right;font-variant-numeric:tabular-nums}
+td,th{border-bottom:1px solid var(--border);padding:10px 13px}
+thead th{font-size:12px;color:var(--muted);font-weight:600}
+th:first-child{text-align:left}
+td:nth-child(2){text-transform:capitalize}
+td:nth-child(5),thead th:nth-child(5){border-left:1px solid var(--border)}
+tbody tr:first-child{background:#e0f0e4}
+.miss{color:var(--wine)}
+footer{margin-top:16px;display:grid;gap:4px}
+@media(max-width:850px){
+.lab{grid-template-columns:170px 1fr;gap:16px;padding:18px}
+.choice{margin-top:8px}
+td,th{padding:9px 5px;font-size:14px}
+}
+@media(max-width:650px){
+main{margin-top:14px}
+header{font-size:10px;gap:5px}
+.intro{margin:16px 0}
+.choice{width:100%;gap:5px}
+.choice button{font-size:12px;flex:1;padding:8px 1px}
+.lab{display:block;padding:15px}
+.images{display:flex;align-items:center;margin-bottom:12px}
+figure{display:flex;align-items:center;gap:10px}
+img{width:80px}
+.details{gap:10px}
+#time{font-size:15px}
+#prediction{font-size:33px}
+#stages span{font-size:11px}
+#route,#routeText,#scores{font-size:12px}
+input{flex-basis:100%;order:3}
+nav{justify-content:center;margin-bottom:0}
+.metrics .small{font-size:12px}
+td,th,thead th{font-size:11px;padding:8px 3px;overflow-wrap:anywhere}
+td:nth-child(4),th:nth-child(4),td:nth-child(8),th:nth-child(8){display:none}
+td:nth-child(5),thead th:nth-child(5){border:0}
+footer{font-size:12px}
+}
+</style>
+</head>
+<body>
+<main>
+<header><strong><span class="logo"></span>ZERO7 &nbsp; / &nbsp; LSI Design Contest 2027</strong><span>Spartan-7 · 125 MHz · Simulation</span></header>
+<section class="intro line">
+<div><h1>Inference <i>under load</i></h1><p>Change the input rate to see when the chip answers early.</p></div>
+<div class="choice" role="group" aria-label="Photos per second">
+<button data-rate="250">250/s</button><button data-rate="800">800/s</button><button data-rate="900">900/s</button>
+<button data-rate="950">950/s</button><button data-rate="bursts">Bursts</button>
+</div>
+</section>
+<section class="lab" aria-label="Four-level governor decision">
+<div class="images" id="images">
+<figure hidden id="source"><img id="original" alt="Original photo"><figcaption>Source</figcaption></figure>
+<figure><img id="input" width="220" alt="32 by 32 pixel input to the CNN"><figcaption id="caption"></figcaption></figure>
+</div>
+<div class="details">
+<div class="line"><span class="kicker">Four-level governor</span><span id="name"></span></div>
+<div class="line"><span id="prediction" aria-live="polite"></span><span id="route"></span><span id="time"></span></div>
+<div id="stages" aria-label="Layers used"></div>
+<div id="routeText"></div>
+<div id="scores"></div>
+</div>
+</section>
+<nav aria-label="Browse photos">
+<div class="navkeys"><button id="prev" aria-label="Previous photo">←</button><span id="position"></span><button id="next" aria-label="Next photo">→</button></div>
+<input type="range" id="index" min="0" value="0" aria-label="Photo index">
+<button id="play" class="primary">Play replay</button>
+</nav>
+<div class="line metrics"><h2>Same stream, six policies</h2><span class="small" id="summary"></span></div>
+<table aria-label="Classification for this frame and results across the full stream">
+<thead><tr><th>Policy</th><th>Answer</th><th>Path</th><th>Core ms</th><th>Correct</th><th>Drops</th><th>Mean ms</th><th>P95 ms</th></tr></thead>
+<tbody id="rows"></tbody>
+</table>
+<footer>
+<div>Answer, path and core time refer to the selected photo. Correct counts all labelled inputs, including drops. Mean and P95 include transfer and queue time for answered photos.</div>
+<div id="scope"></div>
+</footer>
+</main>
+<script>
+const data = /*DATA*/;
+const byId = id => document.getElementById(id);
+const names = {four:'Four-level',auto:'Auto',capped:'Capped',single:'Six once',selective:'Selective',accuracy:'Mirrored'};
+const paths = ['Dropped','Layer 3','Layer 4','Layer 6','6 + mirror'];
+const total = data.photos.length;
+let i = 0, rate = '800', timer;
+const ms = cycles => (cycles/(data.mhz*1000)).toFixed(3);
+const answer = z => data.classes[z.indexOf(Math.max(...z))];
+function show(index) {
+  i = (index + total) % total;
+  const p = data.photos[i], load = data.loads[rate], run = load.four, e = run.exits[i], z = p.scores[e-1];
+  for (const button of document.querySelectorAll('[data-rate]'))
+    button.setAttribute('aria-pressed', String(button.dataset.rate === rate));
+  byId('name').textContent = p.name + (p.label ? '  ·  Label ' + p.label : '  ·  Unlabelled');
+  byId('position').textContent = (i+1) + ' / ' + total;
+  byId('index').value = i;
+  byId('source').hidden = !p.original;
+  byId('images').classList.toggle('two', !!p.original);
+  if (p.original) byId('original').src = 'data:image/png;base64,' + p.original;
+  byId('input').src = 'data:image/png;base64,' + p.png;
+  byId('caption').textContent = '32 × 32 RGB' + (p.original ? ' · ' + data.fit : ' input');
+  byId('prediction').textContent = e ? answer(z) : 'Dropped';
+  byId('route').textContent = e ? paths[e] : 'Both banks occupied';
+  byId('time').textContent = e ? ms(run.latency[i]) + ' ms to answer' : '—';
+  byId('stages').replaceChildren(...['L1','L2','L3','L4','L5','L6','Mirror'].map((name,k)=>{
+    const s = document.createElement('span');
+    s.textContent = name;
+    if (k < [0,3,4,6,7][e]) s.className = 'on';
+    return s;
+  }));
+  const reason = ['No bank was free.', 'Confident at layer 3.', 'Confident at layer 4.',
+                  'Used all six layers once.', 'Quiet link. Included a mirrored second pass.'];
+  if (e===2) {
+    const sorted = [...z].sort((a,b)=>b-a);
+    if (sorted[0]-sorted[1] < data.threshold) reason[2] = 'Congestion cap. The margin was below threshold.';
+  }
+  byId('routeText').textContent = reason[e] + (e ? '  ' + data.cycles[e-1].toLocaleString('en-US') + ' core cycles · ' + ms(data.cycles[e-1]) + ' ms' : '');
+  byId('scores').replaceChildren();
+  if (z) {
+    byId('scores').textContent = 'Raw scores';
+    z.forEach((v,k)=>{
+      const span = document.createElement('span');
+      span.textContent = data.classes[k] + ' ' + v;
+      byId('scores').append(span);
+    });
+  }
+  byId('summary').textContent = total + ' photos · ' + (rate==='bursts' ? '250 and 950/s in blocks of 8' : rate + ' photos/s');
+  byId('rows').replaceChildren();
+  for (const [mode,r] of Object.entries(load)) {
+    const ex = r.exits[i], cls = ex ? answer(p.scores[ex-1]) : '—';
+    const tr = document.createElement('tr');
+    const hit = r.labelled ? r.correct + '/' + r.labelled : '—';
+    [names[mode],cls,paths[ex],ex ? ms(data.cycles[ex-1]) : '—',hit,r.dropped,r.mean_ms.toFixed(3),r.p95_ms.toFixed(3)].forEach((v,k)=>{
+      const cell = document.createElement(k ? 'td' : 'th');
+      if (k===1 && p.label && cls!==p.label) cell.className = 'miss';
+      cell.textContent = v;
+      tr.append(cell);
+    });
+    byId('rows').append(tr);
+  }
+}
+byId('scope').textContent = 'Integer CNN and 25 MHz SPI timing model. ' + (data.rtl ? 'Checked against the Verilator core. ' : '') + 'Playback is slowed for inspection. All times are simulated.';
+byId('index').max = total-1;
+byId('index').oninput = event => show(+event.target.value);
+byId('prev').onclick = () => show(i-1);
+byId('next').onclick = () => show(i+1);
+for (const button of document.querySelectorAll('[data-rate]')) button.onclick = () => {rate = button.dataset.rate; show(i);};
+document.addEventListener('keydown',event=>{
+  if (event.target.matches('input')) return;
+  if (event.key==='ArrowLeft') show(i-1);
+  if (event.key==='ArrowRight') show(i+1);
+});
+byId('play').onclick = () => {
+  if (timer) {clearInterval(timer); timer=undefined;}
+  else timer=setInterval(()=>show(i+1),900);
+  byId('play').textContent = timer ? 'Pause' : 'Play replay';
+};
+show(0);
+</script>
+</body>
+</html>
