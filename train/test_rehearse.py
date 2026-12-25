@@ -19,6 +19,12 @@ class RehearsalTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             lab.validate(bad)
 
+    def test_scene_splits(self):
+        rows = lab.manifest()
+        self.assertEqual(len(lab.visible_rows(rows, "development")), 91)
+        self.assertEqual(len(lab.visible_rows(rows, "rehearsal")), 107)
+        self.assertTrue(all(r["year"] == "2024" for r in lab.visible_rows(rows, "development")))
+
     def test_final_features(self):
         p = golden.load(lab.MODEL)
         x = np.random.default_rng(3).integers(0, 256, (2, 32, 32, 3), dtype=np.uint8)
@@ -72,6 +78,54 @@ class RehearsalTests(unittest.TestCase):
             (d / "candidate.json").write_text("{}")
             with self.assertRaisesRegex(ValueError, "changed"):
                 lab.candidate(d)
+
+    def test_archived_weights_and_photo_comparison(self):
+        h = lab.archived()
+        self.assertEqual(h["w"].shape, (4, 64))
+        self.assertTrue(np.all(np.abs(h["w"]) <= 127))
+        x = np.zeros((1, 32, 32, 3), dtype=np.uint8)
+        result = lab.predict(x, h)
+        self.assertEqual(result.shape, (1, 2))
+        self.assertTrue(np.all((result >= 0) & (result < 4)))
+
+    def test_compare_labeled_and_unlabeled_folder(self):
+        import csv
+        import io
+        from contextlib import redirect_stdout
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from PIL import Image
+
+        with TemporaryDirectory() as directory:
+            folder = Path(directory)
+            with self.assertRaisesRegex(ValueError, "No readable images"):
+                lab.compare_folder(folder, False)
+            (folder / "dog").mkdir()
+            Image.new("RGB", (85, 45)).save(folder / "dog" / "dark,wide.jpg")
+            Image.new("RGB", (42, 71)).save(folder / "other.png")
+            for restore in [False, True]:
+                out = io.StringIO()
+                with redirect_stdout(out):
+                    lab.compare_folder(folder, restore)
+                rows = list(csv.DictReader(io.StringIO(out.getvalue())))
+                self.assertEqual([r["label"] for r in rows], ["dog", ""])
+                self.assertEqual(rows[0]["photo"], "dog/dark,wide.jpg")
+                self.assertTrue(all(r["baseline_mirrored"] in lab.CLASSES for r in rows))
+
+    def test_stored_jpegs(self):
+        x, y = lab.jpeg_sheet()
+        self.assertEqual(x.shape, (3116, 32, 32, 3))
+        np.testing.assert_array_equal(np.bincount(y), [765, 791, 769, 791])
+
+    def test_blind_replay(self):
+        x = np.zeros((3, 32, 32, 3), dtype=np.uint8)
+        a = lab.replay(x, [0, 1, 2])
+        b = lab.replay(x, [2, 3, 0])
+        for load, modes in a.items():
+            for mode, counts in modes.items():
+                self.assertEqual(counts["offered"], 3)
+                self.assertLessEqual(counts["correct"] + counts["dropped"], 3)
+                self.assertEqual(counts["dropped"], b[load][mode]["dropped"])
 
     def test_compare(self):
         h = golden.load(lab.MODEL)["heads"][-1]

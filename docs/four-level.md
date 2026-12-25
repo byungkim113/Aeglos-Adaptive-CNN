@@ -1,6 +1,6 @@
 # How the four-level governor spends time
 
-The candidate adds a timing check to Auto. For example, when photos arrive every 1.25 ms,
+The four-level governor adds a timing check to Auto. For example, when photos arrive every 1.25 ms,
 a full six-layer pass takes 1.149 ms and can overlap the next transfer. Giving up layers
 at that rate saves latency but can lose a correct prediction. At 950 photos/s the link
 and the two input banks leave less room, and a confident answer can free a bank in time.
@@ -138,8 +138,8 @@ on this sample. The class-specific experiment remains a software comparison.
 Center cropping scored 51/64 originally, 50 with 55% brightness, 38 with five-pixel horizontal
 motion blur, 41 with quality-20 JPEG and 49 after shifting right four pixels. On a 48×32 gray
 canvas with the photo aligned right, both center and pad got 45. Keep center cropping as the
-default. These synthetic transformations help identify failure cases. Use separate development
-photos before changing preprocessing and reserve another unseen folder for final evaluation.
+default. The [separate photo rehearsal](photo-study.md) checks the same conditions on larger
+source images, compares center cropping with padding and tests a new final classifier.
 
 ## Reproduce
 

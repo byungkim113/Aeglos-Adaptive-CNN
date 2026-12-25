@@ -78,13 +78,35 @@ def fetch(rows):
         time.sleep(.25)
 
 
-def images(rows):
+def visible_rows(rows, split):
+    return [r for r in rows if r["split"] == split and r["visible"] == "1"]
+
+
+def originals(rows):
     for r in rows:
         path = image_path(r)
         if not path.is_file() or digest(path.read_bytes()) != r["sha256"]:
             raise ValueError(f"Missing or changed photo {r['photo']}. See the fetch command.")
         with Image.open(path) as im:
-            yield prepare(ImageOps.exif_transpose(im).convert("RGB"), "center")
+            yield ImageOps.exif_transpose(im).convert("RGB")
+
+
+def images(rows):
+    return (prepare(im, "center") for im in originals(rows))
+
+
+def scenes(rows):
+    """Apply each perturbation before resizing, unlike the reduced-image head study."""
+    from robustness import evaluate
+    fields = ["split", "condition", "fit", "n", "correct", "cat_dog_errors", "fixed", "regressed"]
+    writer = csv.DictWriter(sys.stdout, fields, lineterminator="\n")
+    writer.writeheader()
+    for split in ("development", "rehearsal"):
+        selected = visible_rows(rows, split)
+        samples = [(r["photo"], r["label"], im) for r, im in zip(selected, originals(selected))]
+        for result in evaluate(samples):
+            writer.writerow(dict(split=split, **result))
+            sys.stdout.flush()
 
 
 def features(p, x):
@@ -233,10 +255,27 @@ def train_head(p, x, y):
     print("Saved experimental parameters separately in", OUT)
 
 
+def replay(x, labels):
+    """Run the deployed model with no labels, then score each returned exit in input order."""
+    from contest import analyze
+    samples = [(str(i), None, Image.fromarray(a)) for i, a in enumerate(x)]
+    demo = analyze(samples, "center")
+    pred = np.asarray([p["scores"] for p in demo["photos"]]).argmax(-1)
+    summary = {}
+    for rate, modes in demo["loads"].items():
+        summary[rate] = {}
+        for mode, data in modes.items():
+            exits = np.array(data["exits"])
+            i = np.flatnonzero(exits)
+            correct = (pred[i, exits[i] - 1] == np.asarray(labels)[i]).sum()
+            summary[rate][mode] = dict(offered=len(x), correct=int(correct), dropped=data["dropped"])
+    return summary
+
+
 def score(p, new, x, y, visible):
     results = {"selection": json.loads((OUT / "selection.json").read_text()),
                "classes": CLASSES, "scope": "Integer model. The candidate is not synthesized.",
-               "all": {}, "visible": {}}
+               "all": {}, "visible": {}, "replay": replay(x, y)}
     for kind in (*VIEWS, "restored"):
         f, fm = batch(p, x, kind)
         for subset, keep in (("all", np.ones(len(x), bool)), ("visible", visible)):
@@ -247,17 +286,87 @@ def score(p, new, x, y, visible):
     (OUT / "results.json").write_text(json.dumps(results, indent=2) + "\n")
 
 
+def archived():
+    # Load the exact alternative even on platforms that round a fit differently.
+    study = json.loads((ROOT / "docs/photo_study.json").read_text())
+    if study["selection"]["model"] != sha(MODEL):
+        raise ValueError("The baseline parameters have changed")
+    p = json.loads(MODEL.read_text())
+    h = study["head"]
+    p["heads"][-1] = h
+    raw = (json.dumps(p, separators=(",", ":")) + "\n").encode()
+    if digest(raw) != study["selection"]["candidate"]:
+        raise ValueError("Incorrect archived weights")
+    return dict(h, w=np.asarray(h["w"], np.int64), b=np.asarray(h["b"], np.int64))
+
+
+def predict(x, head):
+    p = golden.load(MODEL)
+    f, fm = batch(p, x, "center")
+    return np.stack([logits(f + fm, h, 2).argmax(1) for h in (p["heads"][-1], head)], axis=1)
+
+
+def compare_folder(folder, restore):
+    from contest import photos
+    # Retain only the reduced inputs, even if the source photos are large.
+    samples = [(name, label, prepare(im, "center")) for name, label, im in photos(folder)]
+    if not samples:
+        raise ValueError("No readable images")
+    x = np.stack([pixels for _, _, pixels in samples])
+    if restore:
+        x = deblur(x)
+    result = predict(x, archived())
+    writer = csv.writer(sys.stdout, lineterminator="\n")
+    writer.writerow(["photo", "baseline_mirrored", "experimental_mirrored", "label"])
+    for (name, label, _), (a, b) in zip(samples, result):
+        writer.writerow([name, CLASSES[a], CLASSES[b], label or ""])
+
+
+def jpeg_sheet():
+    """Decode the existing lossy contact sheet. Its pixels differ from the original STL images."""
+    import base64
+    import io
+    import re
+    page = (ROOT / "docs/slider.html").read_text(encoding="utf8")
+    data = json.JSONDecoder().raw_decode(page.split("const D = ", 1)[1])[0]
+    encoded = re.search("data:image/jpeg;base64,([a-zA-Z0-9+/=]+)", page)[1]
+    with Image.open(io.BytesIO(base64.b64decode(encoded))) as im:
+        a = np.asarray(im.convert("RGB"))
+    x = a.reshape(-1, 32, data["cols"], 32, 3).transpose(0, 2, 1, 3, 4).reshape(-1, 32, 32, 3)
+    y = np.asarray(data["photos"]) >> 8 & 3
+    return x[:len(y)], y
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("action", choices=("fetch", "fit", "score"))
+    ap.add_argument("action", choices=("fetch", "fit", "score", "compare", "jpeg", "scenes"))
+    ap.add_argument("--images", type=Path, help="folder of photos for compare")
+    ap.add_argument("--deblur", action="store_true", help="only for known five-pixel horizontal exposure")
     args = ap.parse_args()
+    if args.action == "compare":
+        if not args.images:
+            ap.error("compare requires --images DIR")
+        compare_folder(args.images, args.deblur)
+        return
+    if args.images or args.deblur:
+        ap.error("--images and --deblur apply only to compare")
+    if args.action == "jpeg":
+        x, y = jpeg_sheet()
+        p = golden.load(MODEL)
+        for kind in ("center", "motion"):
+            pair = batch(p, x, kind)
+            print(kind, json.dumps(compare(pair, p["heads"][-1], archived(), y)), flush=True)
+        return
     rows = manifest()
+    if args.action == "scenes":
+        scenes(rows)
+        return
     if args.action == "fetch":
         fetch(rows)
         return
     p = golden.load(MODEL)
     if args.action == "fit":
-        dev = [r for r in rows if r["split"] == "development" and r["visible"] == "1"]
+        dev = visible_rows(rows, "development")
         train_head(p, np.stack(list(images(dev))), np.array([CLASSES.index(r["label"]) for r in dev]))
     else:
         frozen = candidate(OUT)
