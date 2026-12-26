@@ -218,6 +218,7 @@ def run_camera(acc):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--images")
+    ap.add_argument("--zoom", action="store_true", help="isolated Accuracy photos with selective 2x retry (Pillow)")
     ap.add_argument("--stream", action="store_true", help="pipeline a folder of images over SPI")
     ap.add_argument("--camera", action="store_true")
     ap.add_argument("--bench", type=int)
@@ -227,6 +228,9 @@ def main():
                         help="set all thresholds (four requires the four-level bitstream)")
     ap.add_argument("--hz", type=int, default=25_000_000)
     args = ap.parse_args()
+    if args.zoom and (not args.images or args.mode not in (None, "accuracy") or args.thr or
+                      args.stream or args.camera or args.bench is not None):
+        ap.error("--zoom requires isolated --images and uses Accuracy mode")
     if args.mode == "four" and args.hz != 25_000_000:
         ap.error("--mode four assumes --hz 25000000")
     if args.stream and not args.images:
@@ -236,6 +240,9 @@ def main():
     if args.bench is not None and args.bench < 1:
         ap.error("--bench must be positive")
     acc = Zero7CNN(args.hz)
+    if args.zoom:
+        from zoom import run_images as run_zoom
+        return run_zoom(acc, args.images, CLASSES, FPGA_HZ)
     if args.mode:
         acc.set_mode(args.mode)
     for k, t in enumerate(args.thr or []):
