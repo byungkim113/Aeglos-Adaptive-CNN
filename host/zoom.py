@@ -19,7 +19,7 @@ def views(image):
 
     normal = resize((w-side)//2, (h-side)//2, side)
     half = round(side/2)
-    zoom = resize(round((w-half)/2), round((h-half)/2), half) if half >= 32 else None
+    zoom = resize(round((w-half)/2), round((h-half)/2), half) if side >= 64 else None
     return normal, zoom
 
 

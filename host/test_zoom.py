@@ -22,7 +22,9 @@ class ZoomTest(unittest.TestCase):
         center, zoom = views(Image.fromarray(im))
         self.assertTrue(np.all(zoom[...,1] == 255))
         self.assertEqual(center[...,1].sum(), 16*16*255)
-        self.assertIsNone(views(Image.new('RGB',(32,32)))[1])
+        for side in (32, 63):
+            self.assertIsNone(views(Image.new('RGB', (side, 100)))[1])
+        self.assertIsNotNone(views(Image.new('RGB', (100, 64)))[1])
 
     def test_sends_only_needed_views(self):
         class Device:

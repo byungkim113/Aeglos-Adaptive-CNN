@@ -6,6 +6,18 @@ Byung Kim (United States Air Force Academy) and Richard Wang (University of Wisc
 
 [Offline photo demo](docs/contest.html) · [Vivado evidence](vivado/SUBMISSION.md)
 
+## Candidate weights for unfamiliar photos
+
+[Build instructions for Richard](candidate/DEPLOY.md) · [Study and regressions](candidate/README.md) ·
+[Selective zoom demo](docs/zoom.html)
+
+On 555 held-out iNaturalist photos, the released weights got 348 right, new weights got 378
+and new weights with host zoom got 400. On 3,116 older JPEG thumbnails the new weights lost
+13 correct answers. The candidate still needs clean benchmark checks and its own Vivado build.
+The regular build and results below use the released weights.
+
+## Released FPGA design
+
 This Verilog classifier recognizes cats, dogs, deer and horses in 32×32 RGB photos. The FPGA watches
 the next image transfer and the two input banks to decide how much work to spend on the current image.
 The four-level build targets **AMD Spartan-7 XC7S25CSGA225-1**. The 109,744 weights fit on chip.

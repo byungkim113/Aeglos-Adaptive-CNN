@@ -1,0 +1,363 @@
+{
+  "released": {
+    "single": {
+      "n": 3116,
+      "correct": 2344,
+      "cat_dog_swaps": 214,
+      "confusion": [
+        [
+          625,
+          48,
+          84,
+          8
+        ],
+        [
+          166,
+          471,
+          96,
+          58
+        ],
+        [
+          55,
+          30,
+          669,
+          15
+        ],
+        [
+          43,
+          56,
+          113,
+          579
+        ]
+      ],
+      "false_deer": 293,
+      "missed_deer": 100
+    },
+    "mirrored": {
+      "n": 3116,
+      "correct": 2380,
+      "cat_dog_swaps": 216,
+      "confusion": [
+        [
+          632,
+          46,
+          78,
+          9
+        ],
+        [
+          170,
+          482,
+          91,
+          48
+        ],
+        [
+          54,
+          22,
+          679,
+          14
+        ],
+        [
+          35,
+          55,
+          114,
+          587
+        ]
+      ],
+      "false_deer": 283,
+      "missed_deer": 90
+    },
+    "four": {
+      "250/s": {
+        "correct": 2380,
+        "dropped": 0,
+        "exits": [
+          0,
+          0,
+          0,
+          3116
+        ]
+      },
+      "430/s": {
+        "correct": 2380,
+        "dropped": 0,
+        "exits": [
+          0,
+          0,
+          0,
+          3116
+        ]
+      },
+      "500/s": {
+        "correct": 2344,
+        "dropped": 0,
+        "exits": [
+          0,
+          0,
+          3115,
+          1
+        ]
+      },
+      "600/s": {
+        "correct": 2344,
+        "dropped": 0,
+        "exits": [
+          0,
+          0,
+          3115,
+          1
+        ]
+      },
+      "700/s": {
+        "correct": 2344,
+        "dropped": 0,
+        "exits": [
+          0,
+          0,
+          3115,
+          1
+        ]
+      },
+      "800/s": {
+        "correct": 2344,
+        "dropped": 0,
+        "exits": [
+          0,
+          0,
+          3115,
+          1
+        ]
+      },
+      "900/s": {
+        "correct": 2313,
+        "dropped": 0,
+        "exits": [
+          741,
+          1114,
+          1260,
+          1
+        ]
+      },
+      "950/s": {
+        "correct": 2154,
+        "dropped": 0,
+        "exits": [
+          741,
+          2374,
+          0,
+          1
+        ]
+      },
+      "1000/s": {
+        "correct": 2154,
+        "dropped": 0,
+        "exits": [
+          741,
+          2374,
+          0,
+          1
+        ]
+      },
+      "bursts 250<->950": {
+        "correct": 2275,
+        "dropped": 0,
+        "exits": [
+          346,
+          1204,
+          0,
+          1566
+        ]
+      },
+      "random 500/s mean": {
+        "correct": 2223,
+        "dropped": 37,
+        "exits": [
+          382,
+          1222,
+          594,
+          881
+        ]
+      }
+    }
+  },
+  "candidate": {
+    "single": {
+      "n": 3116,
+      "correct": 2305,
+      "cat_dog_swaps": 269,
+      "confusion": [
+        [
+          588,
+          81,
+          73,
+          23
+        ],
+        [
+          188,
+          488,
+          34,
+          81
+        ],
+        [
+          55,
+          58,
+          597,
+          59
+        ],
+        [
+          35,
+          94,
+          30,
+          632
+        ]
+      ],
+      "false_deer": 137,
+      "missed_deer": 172
+    },
+    "mirrored": {
+      "n": 3116,
+      "correct": 2367,
+      "cat_dog_swaps": 268,
+      "confusion": [
+        [
+          594,
+          81,
+          69,
+          21
+        ],
+        [
+          187,
+          506,
+          26,
+          72
+        ],
+        [
+          51,
+          44,
+          618,
+          56
+        ],
+        [
+          31,
+          84,
+          27,
+          649
+        ]
+      ],
+      "false_deer": 122,
+      "missed_deer": 151
+    },
+    "four": {
+      "250/s": {
+        "correct": 2367,
+        "dropped": 0,
+        "exits": [
+          0,
+          0,
+          0,
+          3116
+        ]
+      },
+      "430/s": {
+        "correct": 2367,
+        "dropped": 0,
+        "exits": [
+          0,
+          0,
+          0,
+          3116
+        ]
+      },
+      "500/s": {
+        "correct": 2305,
+        "dropped": 0,
+        "exits": [
+          0,
+          0,
+          3115,
+          1
+        ]
+      },
+      "600/s": {
+        "correct": 2305,
+        "dropped": 0,
+        "exits": [
+          0,
+          0,
+          3115,
+          1
+        ]
+      },
+      "700/s": {
+        "correct": 2305,
+        "dropped": 0,
+        "exits": [
+          0,
+          0,
+          3115,
+          1
+        ]
+      },
+      "800/s": {
+        "correct": 2305,
+        "dropped": 0,
+        "exits": [
+          0,
+          0,
+          3115,
+          1
+        ]
+      },
+      "900/s": {
+        "correct": 2307,
+        "dropped": 0,
+        "exits": [
+          741,
+          1114,
+          1260,
+          1
+        ]
+      },
+      "950/s": {
+        "correct": 2154,
+        "dropped": 0,
+        "exits": [
+          741,
+          2374,
+          0,
+          1
+        ]
+      },
+      "1000/s": {
+        "correct": 2154,
+        "dropped": 0,
+        "exits": [
+          741,
+          2374,
+          0,
+          1
+        ]
+      },
+      "bursts 250<->950": {
+        "correct": 2262,
+        "dropped": 0,
+        "exits": [
+          346,
+          1204,
+          0,
+          1566
+        ]
+      },
+      "random 500/s mean": {
+        "correct": 2203,
+        "dropped": 37,
+        "exits": [
+          382,
+          1222,
+          594,
+          881
+        ]
+      }
+    }
+  },
+  "scope": "Decoded JPEG tiles of previously used photos. Pixels differ from clean STL-10."
+}
