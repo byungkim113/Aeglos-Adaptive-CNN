@@ -97,6 +97,13 @@ def routed_timing(report):
 
 def verify(target):
     verify_sources(target)
+    if sha(target / "MANIFEST.sha256") != sha(HERE / "SHA256SUMS"):
+        raise ValueError("Unexpected candidate source manifest")
+    return check_outputs(target)
+
+
+def check_outputs(target):
+    """Caller must verify this variant's sources and manifest first."""
     out = target/"vivado/out"
     for name in REPORTS:
         f = out/name
@@ -112,8 +119,16 @@ def verify(target):
     if stored.exists() and stored.read_text() != output_hashes:
         raise ValueError("Generated files differ from the previous output check")
     stored.write_text(output_hashes)
-    shutil.copyfile(HERE / "SHA256SUMS", out / "MANIFEST.sha256")
+    shutil.copyfile(target / "MANIFEST.sha256", out / "MANIFEST.sha256")
     print("Check clocks, utilization, DRC, ROM initialization and power in",out)
+    return slack
+
+
+def vivado_build(target):
+    exe = shutil.which("vivado")
+    if not exe:
+        raise RuntimeError("Vivado missing on PATH. Run vivado -mode batch -source vivado/build.tcl inside the staged directory.")
+    subprocess.run([exe,"-mode","batch","-source","vivado/build.tcl"],cwd=target,check=True)
 
 
 def main():
@@ -130,10 +145,7 @@ def main():
     prepare(target)
     print("Staged candidate only at",target,flush=True)
     if args.vivado:
-        exe = shutil.which("vivado")
-        if not exe:
-            raise RuntimeError("Vivado missing on PATH. Run vivado -mode batch -source vivado/build.tcl inside the staged directory.")
-        subprocess.run([exe,"-mode","batch","-source","vivado/build.tcl"],cwd=target,check=True)
+        vivado_build(target)
         verify(target)
 
 

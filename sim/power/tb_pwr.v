@@ -19,7 +19,7 @@ module tb_pwr;   // generated from tb_core.v by sim/power_saif.sh: core under u_
 
     pwr_wrap u_top (
         .clk(clk), .rst(rst), .img_we(img_we), .img_bank(img_bank), .img_addr(img_addr), .img_data(img_data),
-        .img_commit(img_commit), .img_rx(1'b0), .bank_full(bank_full), .thr(thr), .busy(busy), .res_seq(res_seq),
+        .img_commit(img_commit), .bank_full(bank_full), .thr(thr), .busy(busy), .res_seq(res_seq),
         .res_cls(res_cls), .res_exit(res_exit), .res_cycles(res_cycles), .res_margin(res_margin), .res_z());
 
     integer N, n, a, rstmid;

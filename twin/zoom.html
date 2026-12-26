@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Team Aeglos · Selective zoom</title>
+<title>Team Aeglos · Photo zoom and traffic</title>
 <style>
 *{box-sizing:border-box}
 :root{--ink:#112b3b;--teal:#006b63;--muted:#45606b;--line:#bccfcf;--paper:#f5f6f2}
@@ -41,33 +41,129 @@ th:first-child,td:first-child{text-align:left}
 tr.active td{background:#d7eee5;font-weight:650;color:#064f48}
 .note,footer{color:var(--muted)}
 footer{padding-top:14px;border-top:1px solid var(--line);margin-top:15px}
+[hidden]{display:none!important}
+#sequence{margin:14px 0}
+#strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(4%,42px),1fr));gap:4px;margin-top:6px}
+#strip button{font-size:13px;padding:6px 0;min-width:0;border:0}
+#strip button[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:1px}
+#strip [data-exit="4"]{background:#0a675f;color:white}
+#strip [data-exit="3"]{background:#b9e2dc}
+#strip [data-exit="2"]{background:#f8d2a2}
+#strip [data-exit="1"]{background:#f4e8cb}
+#strip [data-exit="0"]{background:#9d3541;color:white}
+@media(max-width:650px){#strip{grid-template-columns:repeat(10,1fr)}}
+.mode{margin-top:18px;gap:5px}
+.mode button[aria-pressed=true]{background:var(--teal);color:white;border-color:var(--teal)}
+.mode .note{margin-left:auto}
+button:disabled{opacity:.55;cursor:default}
+#layers{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+#layers span{background:#244454;color:#b9cdd3;line-height:1.65;padding:0 8px;border-radius:2px;font-size:13px}
+#layers .used{background:#a0edd5;color:var(--ink)}
+#layers .stop{background:#f8c194;color:var(--ink);font-weight:bold}
 @media(max-width:820px){.hero{grid-template-columns:1fr 1fr}.hero figure{max-width:280px}#verdict{font-size:34px}}
 @media(max-width:470px){.hero{padding:14px;gap:12px}.hero .decision{grid-column:1/-1;grid-row:1}.hero figure:first-child{grid-column:1/-1;max-width:none}.hero figure:first-child img{height:165px}.pair{gap:6px}header{font-size:10px}}
 </style>
 <main>
 <header><span>Team Aeglos &nbsp; / &nbsp; Spartan-7</span><span>Integer model &nbsp; · &nbsp; 125 MHz</span></header>
-<div class="flex intro"><h1>When does a closer look help?</h1>
+<div class="pair mode" role="group" aria-label="Demonstration">
+<button id="individual" aria-pressed="true">Photo zoom</button><button id="traffic" aria-pressed="false">Traffic</button>
+<span class="note">Offline simulation · modeled times</span></div>
+<div class="flex intro"><h1 id="title">When does a closer look help?</h1>
 <div class="pair"><select id="model" aria-label="Weights"><option value="candidate">New weights</option><option value="released">Released weights</option></select>
+<select id="rate" aria-label="Offered photos per second" hidden><option value="250">250 / s</option><option value="800">800 / s</option><option value="900">900 / s</option><option value="950">950 / s</option><option value="bursts">Bursts · 250 ↔ 950 / s</option><option value="busy">Bursts · 800 ↔ 950 / s</option></select>
 <select id="policy" aria-label="Zoom policy"><option value="selective">Selective zoom</option><option value="normal">Original only</option><option value="always">Always compare</option></select></div></div>
 <section class="hero">
 <figure><img id="source" alt="Original photo"><figcaption>Source photo<span id="truth"></span></figcaption></figure>
 <figure><img class="pixel" id="center" alt="Center crop"><figcaption>Center · 32 × 32<span id="first"></span></figcaption></figure>
-<figure><img class="pixel" id="enlarged" alt="Zoomed crop"><figcaption>2× zoom · 32 × 32<span id="other"></span></figcaption></figure>
+<div id="layerHead" hidden><div class="eyebrow">CNN path</div><div id="layers"></div></div>
+<figure id="cropFigure"><img class="pixel" id="enlarged" alt="Zoomed crop"><figcaption>2× zoom · 32 × 32<span id="other"></span></figcaption></figure>
 <div class="decision" aria-live="polite"><div id="route" class="eyebrow"></div><div id="verdict"></div><div id="cost"></div><p id="reason"></p></div>
 </section>
+<div id="sequence" hidden>
+<div class="flex note"><span id="window"></span><span>3, 4, 6 = exit layer · M = mirror · × = dropped</span></div>
+<div id="strip" aria-label="Jump to a photo by its exit"></div>
+</div>
 <nav><button id="prev" aria-label="Previous photo">←</button><span id="position"></span><button id="next" aria-label="Next photo">→</button>
 <input type="range" id="index" min="0" value="0" aria-label="Photo"><span id="name"></span><button id="changed">Next changed answer</button></nav>
 <div class="flex"><h2>Compare the same photos</h2><p class="note" id="set"></p></div>
-<div class="scroll"><table><thead><tr><th>Weights and policy</th><th>This photo</th><th>Correct</th><th>Zoom retries</th><th>Mean core time</th></tr></thead><tbody id="table"></tbody></table></div>
+<div class="scroll"><table><thead><tr id="columns"><th>Weights and policy</th><th>This photo</th><th>Correct</th><th>Zoom retries</th><th>Mean core time</th></tr></thead><tbody id="table"></tbody></table></div>
 <p class="note" id="scores"></p>
-<footer>Each crop runs all six layers and a mirrored pass. The score margin is the difference between the two highest scores. Selective zoom tries the middle half when the first margin is below 152,606 and the source is at least 64 pixels on both sides. The larger margin wins. A tie keeps the original. Times use modeled core cycles and exclude image preparation, transfers and browser runtime.</footer>
+<footer id="photoNote">Each crop runs all six layers and a mirrored pass. The score margin is the difference between the two highest scores. Selective zoom tries the middle half when the first margin is below 152,606 and the source is at least 64 pixels on both sides. The larger margin wins. A tie keeps the original. Times use modeled core cycles and exclude image preparation, transfers and browser runtime.</footer>
+<footer id="trafficNote" hidden>The FPGA controller reacts to incoming transfers and score margins. The replay uses one center crop per photo. Orange marks the answer, green shows completed layers. The last frame can use a mirror pass when the stream drains. Each row uses the same arrival times and two input banks. Correct counts include all labelled offers. Mean latency covers answered photos from scheduled arrival through SPI upload, waiting and computation. Host preparation and readback are excluded. Bursts alternate every eight photos.</footer>
 </main>
 <script>
 const data=/*INPUT*/;
 const $=id=>document.getElementById(id),photos=data.photos;
 const names={released:"Released",candidate:"New",normal:"Original only",selective:"Selective zoom",always:"Always compare"};
 const ms=c=>(c/(data.mhz*1000)).toFixed(3)+" ms";
-let i=0;
+let i=0,streaming=false;
+const photoHeaders=Array.from($("columns").cells,c=>c.textContent);
+const modeNames={four:"Four-level governor",single:"Six layers once",auto:"Auto",capped:"Congestion cap",selective:"Selective mirror",accuracy:"Always mirror"};
+function setMode(on){
+  streaming=on;
+  $("individual").setAttribute("aria-pressed",String(!on));
+  $("traffic").setAttribute("aria-pressed",String(on));
+  $("rate").hidden=$("sequence").hidden=$("layerHead").hidden=$("trafficNote").hidden=!on;
+  $("policy").hidden=$("cropFigure").hidden=$("photoNote").hidden=on;
+  $("title").textContent=on?"How does the FPGA keep up?":"When does a closer look help?";
+  $("changed").textContent=on?"Next exit change":"Next changed answer";
+  const header=on?["Inference policy","This photo","Correct","Dropped","Mean latency"]:photoHeaders;
+  header.forEach((v,j)=>$("columns").cells[j].textContent=v);
+  paint(i);
+}
+function resultRow(cells,active){
+  const tr=document.createElement("tr");
+  if(active)tr.className="active";
+  for(const v of cells){
+    const td=document.createElement("td");td.textContent=v;tr.append(td);
+  }
+  return tr;
+}
+function showScores(v){
+  $("scores").textContent=v?"Selected scores    "+data.classes.map((c,j)=>c+" "+v.z[j]).join("   ·   "):"No scores returned.";
+}
+function paintTraffic(f,model){
+  const modes=data.loads[model][$("rate").value],p=modes.four,e=p.exits[i];
+  const answer=code=>code?view(f.scores[model][code-1]):null;
+  const v=answer(e),last=[0,3,4,6,7][e];
+  $("first").textContent=v?"Margin · "+v.gap.toLocaleString("en-US"):"No answer";
+  $("route").textContent=["Dropped","Layer 3","Layer 4","Layer 6","Layer 6 + mirror"][e];
+  $("verdict").textContent=v?v.label:"Dropped";
+  $("cost").textContent=v?ms(p.latency[i])+" latency · "+ms(data.exitCycles[e-1])+" core":"Both input banks occupied";
+  $("reason").textContent=["The transfer arrived before a bank was free.",
+    "The next photo is arriving and the first exit cleared its confidence threshold.",
+    "The second exit answered under load. Heavy pressure can force a decision here.",
+    "The controller completed all six layers and skipped the mirror pass.",
+    "No transfer was waiting at the last layer. The controller combined both orientations."][e];
+  $("layers").replaceChildren(...Array.from({length:7},(_,k)=>{
+    const span=document.createElement("span"),n=k+1;
+    span.textContent=n===7?"Mirror pass":"Layer "+n;
+    span.className=n===last?"stop":n<last?"used":"";
+    return span;
+  }));
+  $("table").replaceChildren(...Object.entries(modeNames).map(([key,name])=>{
+    const r=modes[key],value=answer(r.exits[i]);
+    return resultRow([name,value?value.label:"Dropped",r.labelled?r.correct+" / "+r.labelled:"—",
+      r.dropped,r.mean_ms.toFixed(3)+" ms"],key==="four");
+  }));
+  const start=Math.floor(i/20)*20,end=Math.min(start+20,photos.length);
+  $("window").textContent="Governor decisions · photos "+(start+1)+"–"+end;
+  const buttons=$("strip");
+  for(let offset=0;offset<end-start;offset++){
+    const n=start+offset,code=p.exits[n];
+    let b=buttons.children[offset];
+    if(!b){b=document.createElement("button");buttons.append(b)}
+    b.textContent=["×","3","4","6","M"][code];
+    b.dataset.exit=code;
+    b.title="Photo "+(n+1)+" · "+["Dropped","Layer 3","Layer 4","Layer 6","Mirror"][code];
+    b.setAttribute("aria-label",b.title);
+    b.setAttribute("aria-pressed",String(n===i));
+    b.onclick=()=>paint(n);
+  }
+  while(buttons.children.length>end-start)buttons.lastChild.remove();
+  $("changed").disabled=p.exits.every(x=>x===e);
+  showScores(v);
+}
 function view(z){
   if(!z)return null;
   const sorted=z.slice().sort((a,b)=>b-a);
@@ -95,9 +191,10 @@ function paint(k){
   $("index").value=i;
   $("source").src="data:image/png;base64,"+f.source;
   $("center").src="data:image/png;base64,"+f.center;
+  $("truth").textContent=f.label?"Label · "+f.label:"Unlabelled";
+  if(streaming){paintTraffic(f,model);return;}
   $("enlarged").src="data:image/png;base64,"+(f.zoom||f.center);
   $("enlarged").style.opacity=retry?1:0.22;
-  $("truth").textContent=f.label?"Label · "+f.label:"Unlabelled";
   const detail=v=>v.label+" · "+v.gap.toLocaleString("en-US");
   $("first").textContent=detail(a);
   $("other").textContent=retry?detail(b):b?"Skipped":"Source too small";
@@ -106,15 +203,10 @@ function paint(k){
   $("cost").textContent=ms(cycles)+" of core time";
   $("reason").textContent=retry?"Compared both score margins. "+(winner===a?"Kept the original crop.":"Used the tighter crop."):
     !b?"This photo is too small for a 2× crop.":policy==="normal"?"The retry is disabled.":"The original margin reached the threshold.";
-  $("scores").textContent="Selected scores    "+data.classes.map((c,j)=>c+" "+winner.z[j]).join("   ·   ");
-  $("table").replaceChildren(...plans.map(p=>{
-    const tr=document.createElement("tr");
-    if(model===p.model&&policy===p.policy)tr.className="active";
-    for(const v of [names[p.model]+" · "+names[p.policy],p.results[i].winner.label,p.correct,p.tried,p.mean]){
-      const td=document.createElement("td"); td.textContent=v; tr.append(td);
-    }
-    return tr;
-  }));
+  showScores(winner);
+  $("table").replaceChildren(...plans.map(p=>resultRow(
+    [names[p.model]+" · "+names[p.policy],p.results[i].winner.label,p.correct,p.tried,p.mean],
+    model===p.model&&policy===p.policy)));
   $("changed").disabled=!photos.some(p=>{const r=decide(p,model,policy);return r.winner.label!==r.a.label});
 }
 $("index").max=photos.length-1;
@@ -122,8 +214,17 @@ $("set").textContent=data.sample?"Curated examples only · CC0 / iNaturalist":"L
 $("next").onclick=()=>paint(i+1);
 $("prev").onclick=()=>paint(i-1);
 $("index").oninput=e=>paint(+e.target.value);
-$("model").onchange=$("policy").onchange=()=>paint(i);
-$("changed").onclick=()=>{for(let n=1;n<=photos.length;n++){const r=decide(photos[(i+n)%photos.length],$("model").value,$("policy").value);if(r.a.label!==r.winner.label){paint(i+n);break}}};
+$("individual").onclick=()=>setMode(false);
+$("traffic").onclick=()=>setMode(true);
+$("model").onchange=$("rate").onchange=$("policy").onchange=()=>paint(i);
+$("changed").onclick=()=>{
+  const model=$("model").value,exits=data.loads[model][$("rate").value].four.exits;
+  for(let n=1;n<=photos.length;n++){
+    const k=(i+n)%photos.length;
+    if(streaming){if(exits[k]!==exits[i]){paint(k);break}}
+    else{const r=decide(photos[k],model,$("policy").value);if(r.a.label!==r.winner.label){paint(k);break}}
+  }
+};
 paint(0);
 </script>
 </html>

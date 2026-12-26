@@ -1,4 +1,4 @@
-"""Build an offline, isolated-photo view of both checkpoints and their host-side retries."""
+"""Compare host zoom and traffic policies with two checkpoints on the same local photos."""
 import argparse
 import json
 from pathlib import Path
@@ -6,7 +6,7 @@ from pathlib import Path
 from PIL import Image
 import numpy as np
 
-from contest import photos, png
+from contest import photos, png, traffic, CYC
 import field
 import golden
 from zoom import RETRY_MARGIN, views
@@ -27,26 +27,34 @@ def examples():
 
 def analyze(samples):
     field.checked()
-    pixels, frames = [], []
+    pixels, frames, centers, labels = [], [], [], []
     for name,label,im in samples:
         normal, zoom = views(im)
         preview = im.copy()
         preview.thumbnail((420,330))
         frames.append(dict(name=name,label=label,source=png(preview),center=png(Image.fromarray(normal)),
                            zoom=png(Image.fromarray(zoom)) if zoom is not None else None))
+        centers.append(len(pixels))
+        labels.append(field.lab.CLASSES.index(label) if label else -1)
         pixels.append(normal)
         if zoom is not None:
             pixels.append(zoom)
     if not frames:
         raise ValueError("No readable photos")
     x = np.stack(pixels)
+    loads = {}
     for label,path in (("released",field.BASE),("candidate",field.ARCHIVE/"params.json")):
         model = golden.load(path)
-        z = golden.logits_batch(model,x,bs=32)[-1]+golden.logits_flip_final(model,x,bs=32)
+        heads = golden.logits_batch(model, x, bs=32)
+        z = heads[-1] + golden.logits_flip_final(model, x, bs=32)
+        scores = np.stack([v[centers] for v in (*heads, z)], axis=1)
+        loads[label] = traffic(x[centers], np.asarray(labels), scores, include_busy=True)
         it = iter(z.tolist())
-        for f in frames:
-            f[label] = [next(it),next(it) if f["zoom"] else None]
-    return dict(photos=frames,classes=field.lab.CLASSES,threshold=RETRY_MARGIN,cycles=282620,mhz=125)
+        for f, s in zip(frames, scores):
+            f[label] = [next(it), next(it) if f["zoom"] else None]
+            f.setdefault("scores", {})[label] = s.tolist()
+    return dict(photos=frames, classes=field.lab.CLASSES, threshold=RETRY_MARGIN,
+                cycles=CYC[-1], mhz=125, loads=loads, exitCycles=CYC)
 
 
 def render(data):

@@ -1,0 +1,48 @@
+{
+  "tool": "Yosys 0.71+post (git sha1 5628c13240f670b97aaaca3d47940c4afb8ff572, Release, AppleClang clang++ 21.0.0.21000401)",
+  "command": "read_verilog -Irtl/gen rtl/spi_slave.v rtl/cnn_core.v rtl/zero7_top.v; synth_xilinx -family xc7 -top zero7_top; tee -o mapped.json stat -json",
+  "scope": "Unconstrained xc7 primitive counts only. No placement or timing.",
+  "weights": "9743dd85134d1c17959e01e2a1a55b4497a7d4d1f5cdd11144acc402d1e8b488",
+  "released": {
+    "counts": {
+      "luts": 15110,
+      "registers": 13401,
+      "dsps": 73,
+      "bram_tiles": 39.0
+    },
+    "primitives": {
+      "BUFG": 1,
+      "CARRY4": 1926,
+      "DSP48E1": 73,
+      "FDRE": 12893,
+      "FDSE": 508,
+      "IBUF": 4,
+      "INV": 125,
+      "LUT2": 4097,
+      "LUT3": 2660,
+      "LUT4": 2645,
+      "LUT5": 4277,
+      "LUT6": 1431,
+      "MMCME2_BASE": 1,
+      "OBUF": 5,
+      "RAMB18E1": 60,
+      "RAMB36E1": 9,
+      "SRL16E": 17,
+      "$paramod$46db9beb01b4225b27ad30f039916b4af91aff00\\cnn_top": 1
+    },
+    "core_sha256": "fcb0327adea322b4404e15eab7099883f8a4ca1b256ea3f41c0b41cf9fa82349"
+  },
+  "vivado": {
+    "counts": {
+      "luts": 11160,
+      "registers": 11087,
+      "dsps": 73,
+      "bram_tiles": 39
+    },
+    "slack_ns": [
+      0.272,
+      0.032,
+      3.02
+    ]
+  }
+}

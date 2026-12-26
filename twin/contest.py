@@ -68,12 +68,15 @@ def png(im):
     return base64.b64encode(buf.getvalue()).decode("ascii")
 
 
-def schedules(n):
+def schedules(n, include_busy=False):
     for rate in (250, 800, 900, 950):
         yield str(rate), np.rint(np.arange(n) * HZ / rate).astype(np.int64)
     # Short blocks keep switching visible even on the 64-photo sample.
-    gaps = HZ / np.where((np.arange(n) // 8) % 2 == 0, 250, 950)
-    yield "bursts", np.rint(np.cumsum(gaps) - gaps[0]).astype(np.int64)
+    for name, rate in (("bursts",250), ("busy",800)):
+        if name == "busy" and not include_busy:
+            continue
+        gaps = HZ / np.where((np.arange(n) // 8) % 2 == 0, rate, 950)
+        yield name, np.rint(np.cumsum(gaps) - gaps[0]).astype(np.int64)
 
 
 def check_stream(out, start, exits, latency, scores):
@@ -99,9 +102,6 @@ def analyze(samples, fit, twin=None):
     y = np.array([CLASSES.index(label) if label else -1 for _, label, _ in samples])
     z = golden.logits_batch(p, x, bs=32)
     scores = np.stack([*z, z[-1] + golden.logits_flip_final(p, x, bs=32)], axis=1)
-    ordered = np.sort(scores[:, :3], axis=-1)
-    margins = (ordered[:, :, -1] - ordered[:, :, -2]).T
-    ok = scores.argmax(-1).T == y
     frames = []
     for i, (name, label, im) in enumerate(samples):
         original = None
@@ -111,9 +111,18 @@ def analyze(samples, fit, twin=None):
             original = png(preview)
         frames.append(dict(name=name, label=label, original=original, png=png(Image.fromarray(x[i])),
                            scores=scores[i].tolist()))
+    loads = traffic(x, y, scores, twin)
+    return dict(photos=frames, loads=loads, cycles=CYC, mhz=HZ / 1e6, classes=CLASSES, fit=fit,
+                threshold=FAST[1], rtl=twin is not None)
+
+
+def traffic(x, y, scores, twin=None, include_busy=False):
+    ordered = np.sort(scores[:, :3], axis=-1)
+    margins = (ordered[:, :, -1] - ordered[:, :, -2]).T
+    ok = scores.argmax(-1).T == y
     loads = {}
     labelled = int((y >= 0).sum())
-    for rate, start in schedules(len(samples)):
+    for rate, start in schedules(len(x), include_busy):
         results = {}
         for mode in MODES:
             trace = []
@@ -131,8 +140,7 @@ def analyze(samples, fit, twin=None):
                                  correct=int(hits) if labelled else None, dropped=int(len(start) - answered),
                                  mean_ms=float(ms.mean()), p95_ms=float(np.percentile(ms, 95)))
         loads[rate] = results
-    return dict(photos=frames, loads=loads, cycles=CYC, mhz=HZ / 1e6, classes=CLASSES, fit=fit,
-                threshold=FAST[1], rtl=twin is not None)
+    return loads
 
 
 def render(data):

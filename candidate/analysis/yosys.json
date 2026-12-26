@@ -1,0 +1,95 @@
+{
+  "tool": "Yosys 0.71+post (git sha1 5628c13240f670b97aaaca3d47940c4afb8ff572, Release, AppleClang clang++ 21.0.0.21000401)",
+  "command": "read_verilog -Irtl/gen rtl/spi_slave.v rtl/cnn_core.v rtl/zero7_top.v; synth_xilinx -family xc7 -top zero7_top; tee -o mapped.json stat -json",
+  "weights": "862e8347095d9387a90fb1bbd3d5a787d3ac7308e11d80165c5904fb106255a1",
+  "scope": "Unconstrained xc7 primitive counts only. No placement or timing.",
+  "variants": {
+    "four": {
+      "counts": {
+        "luts": 15114,
+        "registers": 13401,
+        "dsps": 73,
+        "bram_tiles": 39.0
+      },
+      "primitives": {
+        "BUFG": 1,
+        "CARRY4": 1926,
+        "DSP48E1": 73,
+        "FDRE": 12894,
+        "FDSE": 507,
+        "IBUF": 4,
+        "INV": 126,
+        "LUT2": 4109,
+        "LUT3": 2662,
+        "LUT4": 2658,
+        "LUT5": 4288,
+        "LUT6": 1397,
+        "MMCME2_BASE": 1,
+        "OBUF": 5,
+        "RAMB18E1": 60,
+        "RAMB36E1": 9,
+        "SRL16E": 17,
+        "$paramod$46db9beb01b4225b27ad30f039916b4af91aff00\\cnn_top": 1
+      },
+      "core_sha256": "fcb0327adea322b4404e15eab7099883f8a4ca1b256ea3f41c0b41cf9fa82349"
+    },
+    "auto": {
+      "counts": {
+        "luts": 15095,
+        "registers": 13399,
+        "dsps": 73,
+        "bram_tiles": 39.0
+      },
+      "primitives": {
+        "BUFG": 1,
+        "CARRY4": 1925,
+        "DSP48E1": 73,
+        "FDRE": 12892,
+        "FDSE": 507,
+        "IBUF": 4,
+        "INV": 123,
+        "LUT2": 4103,
+        "LUT3": 2656,
+        "LUT4": 2647,
+        "LUT5": 4293,
+        "LUT6": 1396,
+        "MMCME2_BASE": 1,
+        "OBUF": 5,
+        "RAMB18E1": 60,
+        "RAMB36E1": 9,
+        "SRL16E": 17,
+        "$paramod$46db9beb01b4225b27ad30f039916b4af91aff00\\cnn_top": 1
+      },
+      "core_sha256": "9a5b27f2239a466a408b5dd75f76509a3564555f93cf4391bea1fe50639a0dd2"
+    },
+    "fixed": {
+      "counts": {
+        "luts": 15088,
+        "registers": 13398,
+        "dsps": 73,
+        "bram_tiles": 39.0
+      },
+      "primitives": {
+        "BUFG": 1,
+        "CARRY4": 1925,
+        "DSP48E1": 73,
+        "FDRE": 12891,
+        "FDSE": 507,
+        "IBUF": 4,
+        "INV": 123,
+        "LUT2": 4097,
+        "LUT3": 2683,
+        "LUT4": 2647,
+        "LUT5": 4271,
+        "LUT6": 1390,
+        "MMCME2_BASE": 1,
+        "OBUF": 5,
+        "RAMB18E1": 60,
+        "RAMB36E1": 9,
+        "SRL16E": 17,
+        "$paramod$46db9beb01b4225b27ad30f039916b4af91aff00\\cnn_top": 1
+      },
+      "core_sha256": "5ee6b836f9cec100e4d4edbbadfd1306a2fa163fc5a4715755ae43dcb7f0d800"
+    }
+  }
+}

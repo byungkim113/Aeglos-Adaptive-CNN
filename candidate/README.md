@@ -1,6 +1,6 @@
 # New weights and selective zoom for unfamiliar photos
 
-**Build this as a candidate.** The verified four-level FPGA, original weights, bitstream and synthesis reports are unchanged. See [Richard's build instructions](DEPLOY.md) and the [interactive zoom demo](../docs/zoom.html).
+**Build this as a candidate.** The verified four-level FPGA, original weights, bitstream and synthesis reports are unchanged. See [Richard's build instructions](DEPLOY.md), the [standalone build kit](Aeglos-Richard-Vivado-v2.zip) and the [interactive zoom and traffic demo](../docs/zoom.html).
 
 ## What changed
 
@@ -41,6 +41,8 @@ The older [JPEG thumbnail replay](jpeg.json) lost 13 mirrored answers, from 2,38
 
 With [four-level traffic](results.json) and no zoom, the timing model gave 348 → 368 correct at 800/s and 325 → 349 during alternating 250/s and 950/s bursts. At 950/s both models answered all 555 and got 311 right. The first 554 exited at layer 3 or 4, where the weights did not change. The new weights cannot improve those early exits.
 
+The [expanded analysis](analysis/README.md) compares nine policies, 300 paired reshuffles, tail latency and errors by class. It also includes 16 SPI answers checked against the candidate ROMs and a preliminary controller cost comparison. The [Vivado handoff](DEPLOY.md) includes matched controller builds and an XSim activity estimate to run after routing.
+
 ## Robustness and framing
 
 All rows use the same 555 images with mirrored inference and no zoom. The first four conditions modify the 32×32 input. The last two change the framing before downsampling. These are [synthetic sensitivity checks](stress.json), so the counts are correlated with the main study.
@@ -72,6 +74,10 @@ python candidate/audit.py
 python host/test_zoom.py
 python twin/test_zoom_demo.py
 python candidate/test_stage.py
+python candidate/test_compare.py
+python candidate/test_activity.py
+python candidate/test_traffic_study.py
+python candidate/traffic_study.py
 python candidate/check_replay.py
 python candidate/check_jpeg.py
 python candidate/pack.py build/Aeglos-Richard-Vivado.zip
@@ -94,7 +100,11 @@ The Icarus core check matched all head scores, classes, exits, margins and 282,6
 
 ### Demo
 
-Download and open [zoom.html](../docs/zoom.html) offline. The 20 CC0 examples are selected to illustrate both successful and harmful retries. Use `python twin/zoom_demo.py --images photos --out build/my-zoom.html` to generate a local comparison on a different folder. Optional subfolder names `cat`, `dog`, `deer` and `horse` supply labels. The generated HTML embeds photo previews. Keep it private when using personal photos. The separate [traffic demo](../docs/contest.html) uses the released build. With Playwright and Chrome, run `node twin/test_zoom.cjs` to check the curated demo offline.
+Download and open [zoom.html](../docs/zoom.html) offline. In **Photo zoom**, the 20 CC0 examples illustrate both successful and harmful retries. **Traffic** shows the center input, layer path and model latency for each answer, with six policies using the same photos. Try **Bursts · 800 ↔ 950 / s**, then select **Next exit change**. The HTML replays precomputed integer predictions and modeled arrivals. The SPI simulations and compiled Verilator twin are separate checks.
+
+A physical demonstration runs a bitstream on the board and exchanges real traffic with the Pi. Only that setup can validate the electrical interface and real host scheduling. A separate measurement setup is needed for physical power.
+
+Use `python twin/zoom_demo.py --images photos --out build/my-zoom.html` to generate a local comparison on a different folder. Optional subfolder names `cat`, `dog`, `deer` and `horse` supply labels. The generated HTML embeds photo previews. Keep it private when using personal photos. The separate [traffic demo](../docs/contest.html) uses the released build. With Playwright and Chrome, run `node twin/test_zoom.cjs` to check the curated demo offline.
 
 ## Before changing the competition entry
 
