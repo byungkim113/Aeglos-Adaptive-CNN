@@ -1,0 +1,36 @@
+{
+  "source": "9743dd85134d1c17959e01e2a1a55b4497a7d4d1f5cdd11144acc402d1e8b488",
+  "manifest": "f777a4f0e42c44f5c3820b94c91495b23c28f65cb2e6cc2ce481dcfe555028ac",
+  "candidate": "862e8347095d9387a90fb1bbd3d5a787d3ac7308e11d80165c5904fb106255a1",
+  "groups": 3,
+  "conditions": [
+    "original",
+    "crop",
+    "motion",
+    "jpeg"
+  ],
+  "cv_counts": {
+    "original": [
+      221,
+      220,
+      174,
+      173
+    ],
+    "head": [
+      231,
+      237,
+      189,
+      179
+    ],
+    "tail": [
+      238,
+      248,
+      201,
+      186
+    ]
+  },
+  "selected": "tail",
+  "train_n": 376,
+  "zoom_margin": 152606,
+  "torch": "2.14.1"
+}
