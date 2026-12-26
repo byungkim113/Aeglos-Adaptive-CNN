@@ -1,6 +1,6 @@
 # New weights and selective zoom for unfamiliar photos
 
-**Build this as a candidate.** The verified four-level FPGA, original weights, bitstream and synthesis reports are unchanged. See [Richard's build instructions](DEPLOY.md), the [standalone build kit](Aeglos-Richard-Vivado-v2.zip) and the [interactive zoom and traffic demo](../docs/zoom.html).
+**[Download the verified candidate and see its benchmark results](verified-a60dd4b/).** The verified four-level FPGA, original weights, bitstream and synthesis reports are unchanged. See [Richard's build instructions](DEPLOY.md), the [standalone build kit](Aeglos-Richard-Vivado-v2.zip) and the [interactive zoom and traffic demo](../docs/zoom.html).
 
 ## What changed
 
@@ -37,7 +37,7 @@ The released model called 53 horses deer. The combined system reduced that to 18
 
 ## Checks for regressions
 
-The older [JPEG thumbnail replay](jpeg.json) lost 13 mirrored answers, from 2,380 to 2,367 of 3,116. Cat/dog swaps increased from 216 to 268, even as false deer calls fell from 283 to 122. These decoded pixels differ from the clean filtered STL-10 benchmark used in the report. On [64 lossless inputs](replay.json) from the previously used STL-10 demo, mirrored results fell from 51 to 48 correct. That small set is unfiltered. The full clean datasets and original overlap masks were unavailable for this evaluation.
+The older [JPEG thumbnail replay](jpeg.json) lost 13 mirrored answers, from 2,380 to 2,367 of 3,116. Cat/dog swaps increased from 216 to 268, even as false deer calls fell from 283 to 122. These decoded pixels differ from the clean filtered STL-10 benchmark used in the report. On [64 lossless inputs](replay.json) from the previously used STL-10 demo, mirrored results fell from 51 to 48 correct. That small set is unfiltered. The [follow-up study](verified-a60dd4b/STUDIES.md) used both clean datasets and the original overlap masks.
 
 With [four-level traffic](results.json) and no zoom, the timing model gave 348 → 368 correct at 800/s and 325 → 349 during alternating 250/s and 950/s bursts. At 950/s both models answered all 555 and got 311 right. The first 554 exited at layer 3 or 4, where the weights did not change. The new weights cannot improve those early exits.
 
@@ -96,7 +96,7 @@ python candidate/check_rtl.py
 python candidate/check_spi.py
 ```
 
-The Icarus core check matched all head scores, classes, exits, margins and 282,620 cycles for the original and zoom crops of four subjects. See the [eight core results](rtl.txt). An additional SPI pin simulation used four pairs of existing replay images. The first image exited at 4, 3, 1 and 2 under 250, 800, 900 and 950 arrivals/s respectively. The second image exited at 4 in every pair. All scores, margins, classes, exit and cycle counts matched. These are spot checks. The full clean benchmark and new Vivado timing, area and power results are pending. We have no board measurements.
+The Icarus core check matched all head scores, classes, exits, margins and 282,620 cycles for the original and zoom crops of four subjects. See the [eight core results](rtl.txt). An additional SPI pin simulation used four pairs of existing replay images. The first image exited at 4, 3, 1 and 2 under 250, 800, 900 and 950 arrivals/s respectively. The second image exited at 4 in every pair. All scores, margins, classes, exit and cycle counts matched. These are spot checks. The [completed verification](verified-a60dd4b/) includes the full clean benchmarks, both rebuilt simulators and the candidate Vivado results. We have no board measurements.
 
 ### Demo
 

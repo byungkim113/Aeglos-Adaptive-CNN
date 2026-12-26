@@ -1,0 +1,6 @@
+# Preserve Vivado output bytes across checkouts for OUTPUTS.sha256.
+fpga/*.bit binary
+fpga/*.rpt -text -whitespace
+fpga/*.sha256 text eol=lf
+SHA256SUMS text eol=lf
+*.zip binary

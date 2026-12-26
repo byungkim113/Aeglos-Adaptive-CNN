@@ -1,0 +1,10 @@
+{
+  "photos": 555,
+  "correct": 400,
+  "retries": 331,
+  "tighter_crop_selected": 209,
+  "cycles": 250401320,
+  "spi_phase": 0,
+  "sim_timeout_s": 5,
+  "scope": "Pi host zoom logic and pin-level Verilator model. No board."
+}

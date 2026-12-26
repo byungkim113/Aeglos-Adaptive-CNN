@@ -1,0 +1,108 @@
+{
+  "dataset": "STL-4 test, first N in dataset order",
+  "core_mhz": 125,
+  "write_hz": 25000000,
+  "status_hz": 5000000,
+  "overhead_clocks_per_transaction": 45,
+  "scope": "RTL pin simulation, excludes host software and physical delays",
+  "modes": {
+    "adaptive": {
+      "images": 64,
+      "single_mean_ms": 2.048485625,
+      "single_p95_ms": 3.32012,
+      "single_fps": 488.16549542543163,
+      "stream_fps": 827.793583461512,
+      "stream_cycles": 9664245,
+      "speedup": 1.695723256188145,
+      "exits": [
+        19,
+        19,
+        19,
+        7
+      ]
+    },
+    "selective": {
+      "images": 64,
+      "single_mean_ms": 2.65732875,
+      "single_p95_ms": 3.32012,
+      "single_fps": 376.3177589524819,
+      "stream_fps": 618.3120852961522,
+      "stream_cycles": 12938450,
+      "speedup": 1.6430584807299173,
+      "exits": [
+        0,
+        0,
+        38,
+        26
+      ]
+    },
+    "accuracy": {
+      "images": 64,
+      "single_mean_ms": 3.32012,
+      "single_p95_ms": 3.32012,
+      "single_fps": 301.1939327494187,
+      "stream_fps": 439.12457223091474,
+      "stream_cycles": 18218065,
+      "speedup": 1.4579462747553047,
+      "exits": [
+        0,
+        0,
+        0,
+        64
+      ]
+    }
+  },
+  "alternate_phase_images_per_mode": 4,
+  "governor": {
+    "images": 64,
+    "idle_exits": [
+      0,
+      0,
+      0,
+      64
+    ],
+    "stream_exits": [
+      19,
+      19,
+      25,
+      1
+    ],
+    "stream_fps": 906.3065910580393
+  },
+  "four": [
+    {
+      "phase": 0,
+      "images": 64,
+      "idle_exits": [
+        0,
+        0,
+        0,
+        64
+      ],
+      "stream_exits": [
+        19,
+        44,
+        0,
+        1
+      ],
+      "stream_fps": 956.2234909448623
+    },
+    {
+      "phase": 1,
+      "images": 64,
+      "idle_exits": [
+        0,
+        0,
+        0,
+        64
+      ],
+      "stream_exits": [
+        19,
+        44,
+        0,
+        1
+      ],
+      "stream_fps": 956.2234909448623
+    }
+  ]
+}

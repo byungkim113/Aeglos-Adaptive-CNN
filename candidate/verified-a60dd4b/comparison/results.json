@@ -1,0 +1,53 @@
+{
+  "weights": "862e8347095d9387a90fb1bbd3d5a787d3ac7308e11d80165c5904fb106255a1",
+  "variants": {
+    "four": {
+      "counts": {
+        "luts": 11028,
+        "registers": 11076,
+        "dsps": 73,
+        "bram_tiles": 39
+      },
+      "setup_ns": 0.556,
+      "hold_ns": 0.018,
+      "pulse_ns": 3.02,
+      "core_sha256": "fcb0327adea322b4404e15eab7099883f8a4ca1b256ea3f41c0b41cf9fa82349"
+    },
+    "auto": {
+      "counts": {
+        "luts": 11054,
+        "registers": 11026,
+        "dsps": 73,
+        "bram_tiles": 39
+      },
+      "setup_ns": 0.324,
+      "hold_ns": 0.025,
+      "pulse_ns": 3.02,
+      "core_sha256": "9a5b27f2239a466a408b5dd75f76509a3564555f93cf4391bea1fe50639a0dd2"
+    },
+    "fixed": {
+      "counts": {
+        "luts": 10926,
+        "registers": 11345,
+        "dsps": 73,
+        "bram_tiles": 39
+      },
+      "setup_ns": 0.529,
+      "hold_ns": 0.023,
+      "pulse_ns": 3.02,
+      "core_sha256": "5ee6b836f9cec100e4d4edbbadfd1306a2fa163fc5a4715755ae43dcb7f0d800"
+    }
+  },
+  "four_minus_fixed": {
+    "luts": 102,
+    "registers": -269,
+    "dsps": 0,
+    "bram_tiles": 0
+  },
+  "four_minus_auto": {
+    "luts": -26,
+    "registers": 50,
+    "dsps": 0,
+    "bram_tiles": 0
+  }
+}

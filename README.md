@@ -8,13 +8,17 @@ Byung Kim (United States Air Force Academy) and Richard Wang (University of Wisc
 
 ## Candidate weights for unfamiliar photos
 
-[Build instructions for Richard](candidate/DEPLOY.md) · [Study and regressions](candidate/README.md) ·
+**[Verified candidate at 125 MHz](candidate/verified-a60dd4b/)** ·
+[Bitstream and Pi driver](candidate/verified-a60dd4b/Aeglos-a60dd4b-fpga.zip) ·
+[Complete build and verification archive](candidate/verified-a60dd4b/Aeglos-a60dd4b-full.zip)
+
+[Rebuild instructions](candidate/DEPLOY.md) · [Study and regressions](candidate/README.md) ·
 [Traffic, SPI and controller cost](candidate/analysis/README.md) ·
 [Offline zoom and traffic demo](docs/zoom.html) · [Vivado build kit](candidate/Aeglos-Richard-Vivado-v2.zip)
 
 On 555 held-out iNaturalist photos, the released weights got 348 right, new weights got 378
 and new weights with host zoom got 400. On 3,116 older JPEG thumbnails the new weights lost
-13 correct answers. The candidate still needs clean benchmark checks and its own Vivado build.
+13 correct answers. The candidate passed routing and simulation. Mirrored accuracy fell from 89.57% to 85.28% on filtered CIFAR and from 82.06% to 77.70% on filtered STL.
 The regular build and results below use the released weights.
 
 For the live demonstration, download and open **zoom.html**. Switch from **Photo zoom** to

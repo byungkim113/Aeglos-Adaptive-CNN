@@ -1,0 +1,713 @@
+{
+ "dataset": "STL-4 test, overlap-filtered, shuffled seed 0",
+ "core_mhz": 125,
+ "transfer_cycles": 122965,
+ "scope": "Verilated core RTL with open-loop arrivals. No physical board.",
+ "sweep_offsets": 405,
+ "runs": [
+  {
+   "load": "250/s",
+   "mode": "four",
+   "images": 3116,
+   "correct": 2421,
+   "correct_pct": 77.69576379974326,
+   "dropped": 0,
+   "exits": [
+    0,
+    0,
+    0,
+    3116
+   ],
+   "mean_latency_ms": 3.244696,
+   "model_disagreements": 0
+  },
+  {
+   "load": "250/s",
+   "mode": "auto",
+   "images": 3116,
+   "correct": 2421,
+   "correct_pct": 77.69576379974326,
+   "dropped": 0,
+   "exits": [
+    0,
+    0,
+    0,
+    3116
+   ],
+   "mean_latency_ms": 3.244696,
+   "model_disagreements": 0
+  },
+  {
+   "load": "250/s",
+   "mode": "capped",
+   "images": 3116,
+   "correct": 2421,
+   "correct_pct": 77.69576379974326,
+   "dropped": 0,
+   "exits": [
+    0,
+    0,
+    0,
+    3116
+   ],
+   "mean_latency_ms": 3.244696,
+   "model_disagreements": 0
+  },
+  {
+   "load": "250/s",
+   "mode": "single",
+   "images": 3116,
+   "correct": 2356,
+   "correct_pct": 75.60975609756098,
+   "dropped": 0,
+   "exits": [
+    0,
+    0,
+    3116,
+    0
+   ],
+   "mean_latency_ms": 2.133216,
+   "model_disagreements": 0
+  },
+  {
+   "load": "430/s",
+   "mode": "four",
+   "images": 3116,
+   "correct": 2421,
+   "correct_pct": 77.69576379974326,
+   "dropped": 0,
+   "exits": [
+    0,
+    0,
+    0,
+    3116
+   ],
+   "mean_latency_ms": 3.244696,
+   "model_disagreements": 0
+  },
+  {
+   "load": "430/s",
+   "mode": "auto",
+   "images": 3116,
+   "correct": 2421,
+   "correct_pct": 77.69576379974326,
+   "dropped": 0,
+   "exits": [
+    0,
+    0,
+    0,
+    3116
+   ],
+   "mean_latency_ms": 3.244696,
+   "model_disagreements": 0
+  },
+  {
+   "load": "430/s",
+   "mode": "capped",
+   "images": 3116,
+   "correct": 2421,
+   "correct_pct": 77.69576379974326,
+   "dropped": 0,
+   "exits": [
+    0,
+    0,
+    0,
+    3116
+   ],
+   "mean_latency_ms": 3.244696,
+   "model_disagreements": 0
+  },
+  {
+   "load": "430/s",
+   "mode": "single",
+   "images": 3116,
+   "correct": 2356,
+   "correct_pct": 75.60975609756098,
+   "dropped": 0,
+   "exits": [
+    0,
+    0,
+    3116,
+    0
+   ],
+   "mean_latency_ms": 2.133216,
+   "model_disagreements": 0
+  },
+  {
+   "load": "500/s",
+   "mode": "four",
+   "images": 3116,
+   "correct": 2356,
+   "correct_pct": 75.60975609756098,
+   "dropped": 0,
+   "exits": [
+    0,
+    0,
+    3115,
+    1
+   ],
+   "mean_latency_ms": 2.1335727008985876,
+   "model_disagreements": 0
+  },
+  {
+   "load": "500/s",
+   "mode": "auto",
+   "images": 3116,
+   "correct": 2356,
+   "correct_pct": 75.60975609756098,
+   "dropped": 0,
+   "exits": [
+    0,
+    0,
+    3115,
+    1
+   ],
+   "mean_latency_ms": 2.1335727008985876,
+   "model_disagreements": 0
+  },
+  {
+   "load": "500/s",
+   "mode": "capped",
+   "images": 3116,
+   "correct": 2356,
+   "correct_pct": 75.60975609756098,
+   "dropped": 0,
+   "exits": [
+    0,
+    0,
+    3115,
+    1
+   ],
+   "mean_latency_ms": 2.1335727008985876,
+   "model_disagreements": 0
+  },
+  {
+   "load": "500/s",
+   "mode": "single",
+   "images": 3116,
+   "correct": 2356,
+   "correct_pct": 75.60975609756098,
+   "dropped": 0,
+   "exits": [
+    0,
+    0,
+    3116,
+    0
+   ],
+   "mean_latency_ms": 2.133216,
+   "model_disagreements": 0
+  },
+  {
+   "load": "600/s",
+   "mode": "four",
+   "images": 3116,
+   "correct": 2356,
+   "correct_pct": 75.60975609756098,
+   "dropped": 0,
+   "exits": [
+    0,
+    0,
+    3115,
+    1
+   ],
+   "mean_latency_ms": 2.1335727008985876,
+   "model_disagreements": 0
+  },
+  {
+   "load": "600/s",
+   "mode": "auto",
+   "images": 3116,
+   "correct": 2420,
+   "correct_pct": 77.66367137355584,
+   "dropped": 0,
+   "exits": [
+    0,
+    1827,
+    1288,
+    1
+   ],
+   "mean_latency_ms": 1.9583167291399228,
+   "model_disagreements": 0
+  },
+  {
+   "load": "600/s",
+   "mode": "capped",
+   "images": 3116,
+   "correct": 2368,
+   "correct_pct": 75.99486521181001,
+   "dropped": 0,
+   "exits": [
+    0,
+    3115,
+    0,
+    1
+   ],
+   "mean_latency_ms": 1.834764626444159,
+   "model_disagreements": 0
+  },
+  {
+   "load": "600/s",
+   "mode": "single",
+   "images": 3116,
+   "correct": 2356,
+   "correct_pct": 75.60975609756098,
+   "dropped": 0,
+   "exits": [
+    0,
+    0,
+    3116,
+    0
+   ],
+   "mean_latency_ms": 2.133216,
+   "model_disagreements": 0
+  },
+  {
+   "load": "700/s",
+   "mode": "four",
+   "images": 3116,
+   "correct": 2356,
+   "correct_pct": 75.60975609756098,
+   "dropped": 0,
+   "exits": [
+    0,
+    0,
+    3115,
+    1
+   ],
+   "mean_latency_ms": 2.1335727008985876,
+   "model_disagreements": 0
+  },
+  {
+   "load": "700/s",
+   "mode": "auto",
+   "images": 3116,
+   "correct": 2424,
+   "correct_pct": 77.79204107830552,
+   "dropped": 0,
+   "exits": [
+    910,
+    993,
+    1212,
+    1
+   ],
+   "mean_latency_ms": 1.8611151168164313,
+   "model_disagreements": 0
+  },
+  {
+   "load": "700/s",
+   "mode": "capped",
+   "images": 3116,
+   "correct": 2372,
+   "correct_pct": 76.1232349165597,
+   "dropped": 0,
+   "exits": [
+    910,
+    2205,
+    0,
+    1
+   ],
+   "mean_latency_ms": 1.7448533555840822,
+   "model_disagreements": 0
+  },
+  {
+   "load": "700/s",
+   "mode": "single",
+   "images": 3116,
+   "correct": 2356,
+   "correct_pct": 75.60975609756098,
+   "dropped": 0,
+   "exits": [
+    0,
+    0,
+    3116,
+    0
+   ],
+   "mean_latency_ms": 2.133216,
+   "model_disagreements": 0
+  },
+  {
+   "load": "800/s",
+   "mode": "four",
+   "images": 3116,
+   "correct": 2356,
+   "correct_pct": 75.60975609756098,
+   "dropped": 0,
+   "exits": [
+    0,
+    0,
+    3115,
+    1
+   ],
+   "mean_latency_ms": 2.1335727008985876,
+   "model_disagreements": 0
+  },
+  {
+   "load": "800/s",
+   "mode": "auto",
+   "images": 3116,
+   "correct": 2424,
+   "correct_pct": 77.79204107830552,
+   "dropped": 0,
+   "exits": [
+    910,
+    993,
+    1212,
+    1
+   ],
+   "mean_latency_ms": 1.8611151168164313,
+   "model_disagreements": 0
+  },
+  {
+   "load": "800/s",
+   "mode": "capped",
+   "images": 3116,
+   "correct": 2372,
+   "correct_pct": 76.1232349165597,
+   "dropped": 0,
+   "exits": [
+    910,
+    2205,
+    0,
+    1
+   ],
+   "mean_latency_ms": 1.7448533555840822,
+   "model_disagreements": 0
+  },
+  {
+   "load": "800/s",
+   "mode": "single",
+   "images": 3116,
+   "correct": 2356,
+   "correct_pct": 75.60975609756098,
+   "dropped": 0,
+   "exits": [
+    0,
+    0,
+    3116,
+    0
+   ],
+   "mean_latency_ms": 2.133216,
+   "model_disagreements": 0
+  },
+  {
+   "load": "900/s",
+   "mode": "four",
+   "images": 3116,
+   "correct": 2407,
+   "correct_pct": 77.24646983311938,
+   "dropped": 0,
+   "exits": [
+    910,
+    1112,
+    1093,
+    1
+   ],
+   "mean_latency_ms": 1.8669793812580233,
+   "model_disagreements": 0
+  },
+  {
+   "load": "900/s",
+   "mode": "auto",
+   "images": 3116,
+   "correct": 2392,
+   "correct_pct": 76.76508344030809,
+   "dropped": 40,
+   "exits": [
+    887,
+    966,
+    1222,
+    1
+   ],
+   "mean_latency_ms": 1.8874316827048114,
+   "model_disagreements": 0
+  },
+  {
+   "load": "900/s",
+   "mode": "capped",
+   "images": 3116,
+   "correct": 2372,
+   "correct_pct": 76.1232349165597,
+   "dropped": 0,
+   "exits": [
+    910,
+    2205,
+    0,
+    1
+   ],
+   "mean_latency_ms": 1.7448533555840822,
+   "model_disagreements": 0
+  },
+  {
+   "load": "900/s",
+   "mode": "single",
+   "images": 3116,
+   "correct": 1973,
+   "correct_pct": 63.3183568677792,
+   "dropped": 519,
+   "exits": [
+    0,
+    0,
+    2597,
+    0
+   ],
+   "mean_latency_ms": 2.2099252676164807,
+   "model_disagreements": 0
+  },
+  {
+   "load": "950/s",
+   "mode": "four",
+   "images": 3116,
+   "correct": 2372,
+   "correct_pct": 76.1232349165597,
+   "dropped": 0,
+   "exits": [
+    910,
+    2205,
+    0,
+    1
+   ],
+   "mean_latency_ms": 1.7448533555840822,
+   "model_disagreements": 0
+  },
+  {
+   "load": "950/s",
+   "mode": "auto",
+   "images": 3116,
+   "correct": 1883,
+   "correct_pct": 60.43003851091142,
+   "dropped": 669,
+   "exits": [
+    532,
+    575,
+    1339,
+    1
+   ],
+   "mean_latency_ms": 1.958034425827544,
+   "model_disagreements": 0
+  },
+  {
+   "load": "950/s",
+   "mode": "capped",
+   "images": 3116,
+   "correct": 2372,
+   "correct_pct": 76.1232349165597,
+   "dropped": 0,
+   "exits": [
+    910,
+    2205,
+    0,
+    1
+   ],
+   "mean_latency_ms": 1.7448533555840822,
+   "model_disagreements": 0
+  },
+  {
+   "load": "950/s",
+   "mode": "single",
+   "images": 3116,
+   "correct": 1572,
+   "correct_pct": 50.44929396662388,
+   "dropped": 1038,
+   "exits": [
+    0,
+    0,
+    2078,
+    0
+   ],
+   "mean_latency_ms": 2.18164421174206,
+   "model_disagreements": 0
+  },
+  {
+   "load": "1000/s",
+   "mode": "four",
+   "images": 3116,
+   "correct": 2372,
+   "correct_pct": 76.1232349165597,
+   "dropped": 0,
+   "exits": [
+    910,
+    2205,
+    0,
+    1
+   ],
+   "mean_latency_ms": 1.7448533555840822,
+   "model_disagreements": 0
+  },
+  {
+   "load": "1000/s",
+   "mode": "auto",
+   "images": 3116,
+   "correct": 1883,
+   "correct_pct": 60.43003851091142,
+   "dropped": 669,
+   "exits": [
+    532,
+    575,
+    1339,
+    1
+   ],
+   "mean_latency_ms": 1.972445181855333,
+   "model_disagreements": 0
+  },
+  {
+   "load": "1000/s",
+   "mode": "capped",
+   "images": 3116,
+   "correct": 2372,
+   "correct_pct": 76.1232349165597,
+   "dropped": 0,
+   "exits": [
+    910,
+    2205,
+    0,
+    1
+   ],
+   "mean_latency_ms": 1.7448533555840822,
+   "model_disagreements": 0
+  },
+  {
+   "load": "1000/s",
+   "mode": "single",
+   "images": 3116,
+   "correct": 1572,
+   "correct_pct": 50.44929396662388,
+   "dropped": 1038,
+   "exits": [
+    0,
+    0,
+    2078,
+    0
+   ],
+   "mean_latency_ms": 2.20796,
+   "model_disagreements": 0
+  },
+  {
+   "load": "bursts 250<->950",
+   "mode": "four",
+   "images": 3116,
+   "correct": 2397,
+   "correct_pct": 76.9255455712452,
+   "dropped": 0,
+   "exits": [
+    454,
+    1096,
+    0,
+    1566
+   ],
+   "mean_latency_ms": 2.498268179717587,
+   "model_disagreements": 0
+  },
+  {
+   "load": "bursts 250<->950",
+   "mode": "auto",
+   "images": 3116,
+   "correct": 2160,
+   "correct_pct": 69.3196405648267,
+   "dropped": 334,
+   "exits": [
+    271,
+    278,
+    667,
+    1566
+   ],
+   "mean_latency_ms": 2.6816644313443563,
+   "model_disagreements": 0
+  },
+  {
+   "load": "bursts 250<->950",
+   "mode": "capped",
+   "images": 3116,
+   "correct": 2397,
+   "correct_pct": 76.9255455712452,
+   "dropped": 0,
+   "exits": [
+    454,
+    1096,
+    0,
+    1566
+   ],
+   "mean_latency_ms": 2.498268179717587,
+   "model_disagreements": 0
+  },
+  {
+   "load": "bursts 250<->950",
+   "mode": "single",
+   "images": 3116,
+   "correct": 1946,
+   "correct_pct": 62.45186136071887,
+   "dropped": 527,
+   "exits": [
+    0,
+    0,
+    2589,
+    0
+   ],
+   "mean_latency_ms": 2.1529314607956738,
+   "model_disagreements": 0
+  },
+  {
+   "load": "random 500/s mean",
+   "mode": "four",
+   "images": 3116,
+   "correct": 2368,
+   "correct_pct": 75.99486521181001,
+   "dropped": 40,
+   "exits": [
+    469,
+    1125,
+    602,
+    880
+   ],
+   "mean_latency_ms": 2.747899979193758,
+   "model_disagreements": 0
+  },
+  {
+   "load": "random 500/s mean",
+   "mode": "auto",
+   "images": 3116,
+   "correct": 2093,
+   "correct_pct": 67.16944801026958,
+   "dropped": 415,
+   "exits": [
+    412,
+    531,
+    785,
+    973
+   ],
+   "mean_latency_ms": 2.672059874120696,
+   "model_disagreements": 0
+  },
+  {
+   "load": "random 500/s mean",
+   "mode": "capped",
+   "images": 3116,
+   "correct": 2370,
+   "correct_pct": 76.05905006418485,
+   "dropped": 26,
+   "exits": [
+    552,
+    1518,
+    143,
+    877
+   ],
+   "mean_latency_ms": 2.69456070420712,
+   "model_disagreements": 0
+  },
+  {
+   "load": "random 500/s mean",
+   "mode": "single",
+   "images": 3116,
+   "correct": 1883,
+   "correct_pct": 60.43003851091142,
+   "dropped": 640,
+   "exits": [
+    0,
+    0,
+    2476,
+    0
+   ],
+   "mean_latency_ms": 2.319755948303716,
+   "model_disagreements": 0
+  }
+ ]
+}

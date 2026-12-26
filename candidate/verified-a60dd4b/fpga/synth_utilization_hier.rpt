@@ -1,0 +1,98 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.
+---------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2025.2 (win64) Build 6299465 Fri Nov 14 19:35:11 GMT 2025
+| Date         : Fri Dec 25 20:11:55 2026
+| Host         : Potato2 running 64-bit major release  (build 9200)
+| Command      : report_utilization -hierarchical -file C:/lsi/aeglos-a60dd4b/vivado/out/synth_utilization_hier.rpt
+| Design       : zero7_top
+| Device       : xc7s25csga225-1
+| Speed File   : -1
+| Design State : Synthesized
+---------------------------------------------------------------------------------------------------------------------------------------------
+
+Utilization Design Information
+
+Table of Contents
+-----------------
+1. Utilization by Hierarchy
+
+1. Utilization by Hierarchy
+---------------------------
+
++-----------------------------+-------------+------------+------------+---------+------+-------+--------+--------+------------+
+|           Instance          |    Module   | Total LUTs | Logic LUTs | LUTRAMs | SRLs |  FFs  | RAMB36 | RAMB18 | DSP Blocks |
++-----------------------------+-------------+------------+------------+---------+------+-------+--------+--------+------------+
+| zero7_top                   |       (top) |      11194 |      11152 |       0 |   42 | 11074 |     38 |      2 |         73 |
+|   (zero7_top)               |       (top) |        730 |        730 |       0 |    0 |     9 |      0 |      0 |          0 |
+|   u_top                     |     cnn_top |      10464 |      10422 |       0 |   42 | 11065 |     38 |      2 |         73 |
+|     (u_top)                 |     cnn_top |         17 |         17 |       0 |    0 |   376 |      0 |      0 |          0 |
+|     u_core                  |    cnn_core |      10346 |      10304 |       0 |   42 | 10618 |     38 |      2 |         73 |
+|       (u_core)              |    cnn_core |       5698 |       5656 |       0 |   42 |  8442 |     38 |      2 |          9 |
+|       lane[10].mul[0].fab.u |     mul_fab |         72 |         72 |       0 |    0 |    34 |      0 |      0 |          0 |
+|       lane[10].mul[1].fab.u |   mul_fab_7 |         55 |         55 |       0 |    0 |    34 |      0 |      0 |          0 |
+|       lane[10].mul[2].fab.u |   mul_fab_8 |         72 |         72 |       0 |    0 |    34 |      0 |      0 |          0 |
+|       lane[10].mul[3].fab.u |   mul_fab_9 |         55 |         55 |       0 |    0 |    34 |      0 |      0 |          0 |
+|       lane[10].mul[4].fab.u |  mul_fab_10 |         72 |         72 |       0 |    0 |    34 |      0 |      0 |          0 |
+|       lane[10].mul[5].fab.u |  mul_fab_11 |         55 |         55 |       0 |    0 |    34 |      0 |      0 |          0 |
+|       lane[10].mul[6].fab.u |  mul_fab_12 |         72 |         72 |       0 |    0 |    34 |      0 |      0 |          0 |
+|       lane[10].mul[7].fab.u |  mul_fab_13 |         55 |         55 |       0 |    0 |    34 |      0 |      0 |          0 |
+|       lane[11].mul[0].fab.u |  mul_fab_14 |         72 |         72 |       0 |    0 |    34 |      0 |      0 |          0 |
+|       lane[11].mul[1].fab.u |  mul_fab_15 |         55 |         55 |       0 |    0 |    34 |      0 |      0 |          0 |
+|       lane[11].mul[2].fab.u |  mul_fab_16 |         72 |         72 |       0 |    0 |    34 |      0 |      0 |          0 |
+|       lane[11].mul[3].fab.u |  mul_fab_17 |         55 |         55 |       0 |    0 |    34 |      0 |      0 |          0 |
+|       lane[11].mul[4].fab.u |  mul_fab_18 |         67 |         67 |       0 |    0 |    34 |      0 |      0 |          0 |
+|       lane[11].mul[5].fab.u |  mul_fab_19 |         66 |         66 |       0 |    0 |    34 |      0 |      0 |          0 |
+|       lane[11].mul[6].fab.u |  mul_fab_20 |         67 |         67 |       0 |    0 |    34 |      0 |      0 |          0 |
+|       lane[11].mul[7].fab.u |  mul_fab_21 |         66 |         66 |       0 |    0 |    34 |      0 |      0 |          0 |
+|       lane[12].mul[0].fab.u |  mul_fab_22 |         72 |         72 |       0 |    0 |    34 |      0 |      0 |          0 |
+|       lane[12].mul[1].fab.u |  mul_fab_23 |         55 |         55 |       0 |    0 |    34 |      0 |      0 |          0 |
+|       lane[12].mul[2].fab.u |  mul_fab_24 |         72 |         72 |       0 |    0 |    34 |      0 |      0 |          0 |
+|       lane[12].mul[3].fab.u |  mul_fab_25 |         55 |         55 |       0 |    0 |    34 |      0 |      0 |          0 |
+|       lane[12].mul[4].fab.u |  mul_fab_26 |         72 |         72 |       0 |    0 |    34 |      0 |      0 |          0 |
+|       lane[12].mul[5].fab.u |  mul_fab_27 |         55 |         55 |       0 |    0 |    34 |      0 |      0 |          0 |
+|       lane[12].mul[6].fab.u |  mul_fab_28 |         72 |         72 |       0 |    0 |    34 |      0 |      0 |          0 |
+|       lane[12].mul[7].fab.u |  mul_fab_29 |         55 |         55 |       0 |    0 |    34 |      0 |      0 |          0 |
+|       lane[13].mul[0].fab.u |  mul_fab_30 |         72 |         72 |       0 |    0 |    34 |      0 |      0 |          0 |
+|       lane[13].mul[1].fab.u |  mul_fab_31 |         55 |         55 |       0 |    0 |    34 |      0 |      0 |          0 |
+|       lane[13].mul[2].fab.u |  mul_fab_32 |         72 |         72 |       0 |    0 |    34 |      0 |      0 |          0 |
+|       lane[13].mul[3].fab.u |  mul_fab_33 |         55 |         55 |       0 |    0 |    34 |      0 |      0 |          0 |
+|       lane[13].mul[4].fab.u |  mul_fab_34 |         72 |         72 |       0 |    0 |    34 |      0 |      0 |          0 |
+|       lane[13].mul[5].fab.u |  mul_fab_35 |         55 |         55 |       0 |    0 |    34 |      0 |      0 |          0 |
+|       lane[13].mul[6].fab.u |  mul_fab_36 |         72 |         72 |       0 |    0 |    34 |      0 |      0 |          0 |
+|       lane[13].mul[7].fab.u |  mul_fab_37 |         55 |         55 |       0 |    0 |    34 |      0 |      0 |          0 |
+|       lane[14].mul[0].fab.u |  mul_fab_38 |         72 |         72 |       0 |    0 |    34 |      0 |      0 |          0 |
+|       lane[14].mul[1].fab.u |  mul_fab_39 |         55 |         55 |       0 |    0 |    34 |      0 |      0 |          0 |
+|       lane[14].mul[2].fab.u |  mul_fab_40 |         72 |         72 |       0 |    0 |    34 |      0 |      0 |          0 |
+|       lane[14].mul[3].fab.u |  mul_fab_41 |         55 |         55 |       0 |    0 |    34 |      0 |      0 |          0 |
+|       lane[14].mul[4].fab.u |  mul_fab_42 |         72 |         72 |       0 |    0 |    34 |      0 |      0 |          0 |
+|       lane[14].mul[5].fab.u |  mul_fab_43 |         55 |         55 |       0 |    0 |    34 |      0 |      0 |          0 |
+|       lane[14].mul[6].fab.u |  mul_fab_44 |         72 |         72 |       0 |    0 |    34 |      0 |      0 |          0 |
+|       lane[14].mul[7].fab.u |  mul_fab_45 |         55 |         55 |       0 |    0 |    34 |      0 |      0 |          0 |
+|       lane[15].mul[0].fab.u |  mul_fab_46 |         72 |         72 |       0 |    0 |    34 |      0 |      0 |          0 |
+|       lane[15].mul[1].fab.u |  mul_fab_47 |         55 |         55 |       0 |    0 |    34 |      0 |      0 |          0 |
+|       lane[15].mul[2].fab.u |  mul_fab_48 |         72 |         72 |       0 |    0 |    34 |      0 |      0 |          0 |
+|       lane[15].mul[3].fab.u |  mul_fab_49 |         55 |         55 |       0 |    0 |    34 |      0 |      0 |          0 |
+|       lane[15].mul[4].fab.u |  mul_fab_50 |         72 |         72 |       0 |    0 |    34 |      0 |      0 |          0 |
+|       lane[15].mul[5].fab.u |  mul_fab_51 |         55 |         55 |       0 |    0 |    34 |      0 |      0 |          0 |
+|       lane[15].mul[6].fab.u |  mul_fab_52 |         72 |         72 |       0 |    0 |    34 |      0 |      0 |          0 |
+|       lane[15].mul[7].fab.u |  mul_fab_53 |         55 |         55 |       0 |    0 |    34 |      0 |      0 |          0 |
+|       lane[8].mul[0].fab.u  | mul_fab_110 |         72 |         72 |       0 |    0 |    34 |      0 |      0 |          0 |
+|       lane[8].mul[1].fab.u  | mul_fab_111 |         55 |         55 |       0 |    0 |    34 |      0 |      0 |          0 |
+|       lane[8].mul[2].fab.u  | mul_fab_112 |         72 |         72 |       0 |    0 |    34 |      0 |      0 |          0 |
+|       lane[8].mul[3].fab.u  | mul_fab_113 |         55 |         55 |       0 |    0 |    34 |      0 |      0 |          0 |
+|       lane[8].mul[4].fab.u  | mul_fab_114 |         72 |         72 |       0 |    0 |    34 |      0 |      0 |          0 |
+|       lane[8].mul[5].fab.u  | mul_fab_115 |         55 |         55 |       0 |    0 |    34 |      0 |      0 |          0 |
+|       lane[8].mul[6].fab.u  | mul_fab_116 |         72 |         72 |       0 |    0 |    34 |      0 |      0 |          0 |
+|       lane[8].mul[7].fab.u  | mul_fab_117 |         55 |         55 |       0 |    0 |    34 |      0 |      0 |          0 |
+|       lane[9].mul[0].fab.u  | mul_fab_118 |         72 |         72 |       0 |    0 |    34 |      0 |      0 |          0 |
+|       lane[9].mul[1].fab.u  | mul_fab_119 |         55 |         55 |       0 |    0 |    34 |      0 |      0 |          0 |
+|       lane[9].mul[2].fab.u  | mul_fab_120 |         72 |         72 |       0 |    0 |    34 |      0 |      0 |          0 |
+|       lane[9].mul[3].fab.u  | mul_fab_121 |         55 |         55 |       0 |    0 |    34 |      0 |      0 |          0 |
+|       lane[9].mul[4].fab.u  | mul_fab_122 |         72 |         72 |       0 |    0 |    34 |      0 |      0 |          0 |
+|       lane[9].mul[5].fab.u  | mul_fab_123 |         55 |         55 |       0 |    0 |    34 |      0 |      0 |          0 |
+|       lane[9].mul[6].fab.u  | mul_fab_124 |         72 |         72 |       0 |    0 |    34 |      0 |      0 |          0 |
+|       lane[9].mul[7].fab.u  | mul_fab_125 |         55 |         55 |       0 |    0 |    34 |      0 |      0 |          0 |
+|     u_spi                   |   spi_slave |        101 |        101 |       0 |    0 |    71 |      0 |      0 |          0 |
++-----------------------------+-------------+------------+------------+---------+------+-------+--------+--------+------------+
+
+

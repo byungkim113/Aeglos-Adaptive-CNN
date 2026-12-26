@@ -51,7 +51,7 @@ Selective **mirror** with the candidate got 379/555 at 1.796 ms mean core time. 
 
 Relative to fixed, the increase is **26 LUT primitives (0.17%) and three registers**. Relative to Auto it is 19 LUTs and two registers. Neither comparison adds multipliers or block RAM in this flow.
 
-The Yosys counts exceed the device's nominal 14,600 LUTs. Treat them as a preliminary relative comparison. The [released design](released-yosys.json) also maps to 15,110 here and used 11,160 slice LUTs in the [archived Vivado route](../../vivado/out_po16_four/impl_utilization.rpt). The tools use different mapping and packing, and the RTL has Yosys-specific code. No scaling factor or candidate timing follows from the earlier route. Use [Richard's matched Vivado builds](../DEPLOY.md) for fit and timing.
+The Yosys counts exceed the device's nominal 14,600 LUTs. Treat them as a preliminary relative comparison. The [released design](released-yosys.json) also maps to 15,110 here and used 11,160 slice LUTs in the [archived Vivado route](../../vivado/out_po16_four/impl_utilization.rpt). The tools use different mapping and packing, and the RTL has Yosys-specific code. No scaling factor or candidate timing follows from the earlier route. See the [matched Vivado builds](../verified-a60dd4b/comparison/results.json) for fit and timing.
 
 ## SPI simulation and power
 
@@ -64,7 +64,7 @@ The [Icarus SPI run](pins.json) drove the top-level interface with the same four
 | Always mirror | mirror, mirror, mirror, mirror | 13.173 |
 | Four-level at 950/s | 3, 4, 4, mirror | 6.451 |
 
-These intervals begin after configuration and include 25 MHz SPI writes, 5 MHz reads, waits and drain. The first three modes wait for each result. The last overlaps transfers with inference, so the intervals measure different workloads. Four frames cannot establish sustained board throughput. XSim activity, matched-net coverage and Vivado power estimates are pending. Physical power requires instruments.
+These intervals begin after configuration and include 25 MHz SPI writes, 5 MHz reads, waits and drain. The first three modes wait for each result. The last overlaps transfers with inference, so the intervals measure different workloads. Four frames cannot establish sustained board throughput. The [post-route XSim study](../verified-a60dd4b/STUDIES.md#post-route-power-study) verified all 16 responses and matched switching activity to 61% of design nets. Physical power requires instruments.
 
 ## Reproduce offline
 

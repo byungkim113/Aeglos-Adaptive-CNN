@@ -1,6 +1,6 @@
 # Team Aeglos | Vivado implementation and controller checks
 
-Richard, build this candidate separately. The normal repository build still selects the released weights. The archived four-level bitstream remains the competition fallback. There is no candidate bitstream in this package.
+Build this candidate separately. The [completed build and evidence](https://github.com/byungkim113/Aeglos-Adaptive-CNN/tree/main/candidate/verified-a60dd4b) cover source revision `a60dd4b`. The normal repository build still selects the released weights. The archived four-level bitstream remains the competition fallback. The source kit omits the bitstream. The verified FPGA package includes it.
 
 ## 1. Build and route the candidate
 
@@ -49,7 +49,7 @@ python candidate/activity.py C:\lsi\aeglos-v2 --vivado
 
 This test uses the original build's `vivado\out\post_route.dcp`. It writes a functional netlist, simulates four SPI workloads and checks all 16 replies before publishing `activity\power.json`. Each workload uses the same four photos. The single, selective and accuracy runs wait between transfers. Four-level streams at 950 offers/s and drains the final image. Record those different schedules when comparing energy. The simulation excludes startup and includes threshold configuration, uploads, polling and drain. The estimate is total on-chip watts times the SAIF duration divided by four answers, converted to millijoules. It excludes the Pi, board losses and any wall-clock measurement.
 
-Review each `activity\<mode>\simulation.log`, `annotation.rpt` and `power.rpt`. Check the SAIF path, matched nets, clock rates, unannotated logic, confidence and warnings. The helper rejects missing activity and zero or unknown matching. Low coverage can still invalidate estimates. Retain the ordinary `impl_power.rpt` separately. The XSim path is pending its first Vivado run. The offline checks cover RTL transactions, Tcl structure and report parsing. AMD describes [SAIF capture](https://docs.amd.com/r/2025.2-English/ug900-vivado-logic-simulation/Generating-SAIF-Dumping) and [activity annotation](https://docs.amd.com/r/2025.2-English/ug907-vivado-power-analysis-optimization/Running-Power-Analysis-from-the-Vivado-IDE).
+Review each `activity\<mode>\simulation.log`, `annotation.rpt` and `power.rpt`. Check the SAIF path, matched nets, clock rates, unannotated logic, confidence and warnings. The helper rejects missing activity and zero or unknown matching. Low coverage can still invalidate estimates. Retain the ordinary `impl_power.rpt` separately. The first routed XSim study matched 22,241 of 36,422 nets and verified all 16 responses. The offline checks cover RTL transactions, Tcl structure and report parsing. AMD describes [SAIF capture](https://docs.amd.com/r/2025.2-English/ug900-vivado-logic-simulation/Generating-SAIF-Dumping) and [activity annotation](https://docs.amd.com/r/2025.2-English/ug907-vivado-power-analysis-optimization/Running-Power-Analysis-from-the-Vivado-IDE).
 
 Each study creates a fresh subfolder. If one fails, keep its logs and rename its `comparison` or `activity` folder before retrying just that command. A failed study does not require rebuilding the primary candidate unless the primary files changed.
 
@@ -77,4 +77,4 @@ Zoom requires original photos, Pillow, NumPy and the normal Pi SPI driver. It ca
 
 ## Why retain the fallback
 
-The new weights improved the unfamiliar-photo study from 348 to 378 correct out of 555. Optional host zoom reached 400. On 3,116 older JPEG thumbnails, mirrored accuracy fell from 2,380 to 2,367 correct, and cat/dog swaps increased from 216 to 268. These tests are software results. The thumbnail pixels differ from the clean benchmark. On the 64 previously used lossless demo inputs, the candidate got 48 right versus 51 for the release. The FPGA benefit still depends on the new routed results and the organizers' input format.
+The new weights improved the unfamiliar-photo study from 348 to 378 correct out of 555. Optional host zoom reached 400. On 3,116 older JPEG thumbnails, mirrored accuracy fell from 2,380 to 2,367 correct, and cat/dog swaps increased from 216 to 268. These tests are software results. The thumbnail pixels differ from the clean benchmark. On the 64 previously used lossless demo inputs, the candidate got 48 right versus 51 for the release. The candidate met 125 MHz timing. The choice of weights still depends on the organizers' input format and image distribution.

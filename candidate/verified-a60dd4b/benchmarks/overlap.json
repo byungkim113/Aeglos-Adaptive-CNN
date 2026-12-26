@@ -1,0 +1,30 @@
+{
+  "cifar_test": {
+    "n": 4000,
+    "kept": 3662,
+    "peak": 0.9465335607528687,
+    "hits": 9,
+    "kept_hits": 1
+  },
+  "stl_test": {
+    "n": 3200,
+    "kept": 3116,
+    "peak": 0.8913722038269043,
+    "hits": 0,
+    "kept_hits": 0
+  },
+  "openimages_whole": {
+    "n": 1000,
+    "kept": 1000,
+    "peak": 0.939734935760498,
+    "hits": 4,
+    "kept_hits": 4
+  },
+  "openimages_subject": {
+    "n": 1000,
+    "kept": 1000,
+    "peak": 0.9253110885620117,
+    "hits": 2,
+    "kept_hits": 2
+  }
+}
