@@ -14,4 +14,4 @@ cmp experiments/alternating.csv build/alternating.csv
 
 A successful comparison produces no output. The [saved results](alternating.csv) cover
 100 shuffles of the same photos. They show how image order affects the simulated results.
-The [engineering guide](../docs/four-level.md#open-loop-traffic) explains the controller comparison.
+The [engineering guide](../docs/engineering.md#alternating-traffic) explains the controller comparison.
