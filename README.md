@@ -384,6 +384,7 @@ frame with the class, exit, cycle count and margin. The full layout is at the to
 | `host/` | Raspberry Pi driver and mode presets |
 | `build/` | Trained weights and saved results |
 | `docs/` | Offline demo pages, traffic replays and photo study |
+| `experiments/` | Alternating workload replay and results for 100 trials |
 | `ref/` | Files supplied by the contest organisers |
 
 ## Limitations
