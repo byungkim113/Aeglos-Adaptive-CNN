@@ -11,6 +11,7 @@ has its own weights, bitstream, validation sets and simulation results. Run the 
 - [Reproduce the alternating workload](../experiments/)
 - [Vivado checklist and submission reports](../vivado/SUBMISSION.md)
 - [Rehearsal with unfamiliar photos](photo-study.md)
+- [Offline demo](#offline-demo)
 - [How it works](#how-it-works)
 - [Results](#results)
 - [Architecture](#architecture)
@@ -39,18 +40,35 @@ The four-level build targets **AMD Spartan-7 XC7S25CSGA225-1**. The 109,744 weig
 Vivado reports establish fit and timing. Rates and classification results come from simulation.
 The team has no physical board measurements.
 
-Download [contest.html](contest.html) and open it offline. Change the input rate to see the
-class scores, selected layer, latency and baseline policies. [Run your own folder](four-level.md#photo-demo)
-with NumPy and Pillow. The [photo study](photo-study.md) reports a separate rehearsal and
-an experimental final classifier. The FPGA build keeps its verified weights.
-
 The [bitstream](../vivado/out_po16_four/zero7_cnn.bit) and [build archive](../build/zero7-four-518b0c3.zip)
 match the four-level design. Select `--mode four`. The [Auto fallback](../vivado/out_po16_gov)
 at `3e8e19c` treats that setting as Auto.
 
+## Offline demo
+
+Download [zoom.html](zoom.html) and open the file in a browser. Choose **Traffic** and
+**Released weights** to see how the controller responds to the same 20 photos at different
+rates. The strip shows the last layer used for each answer. M indicates a mirrored pass.
+
+These examples come from the [CC0 photo collection](../candidate/photos.csv). The links
+identify the original iNaturalist observations. Photo numbers start at 1.
+
+| Photo | 250/s | 800/s | 900/s | 950/s |
+|---|---:|---:|---:|---:|
+| [5. Horse](https://www.inaturalist.org/observations/98041745) | 6 + M | 6 | 4 | 4 |
+| [8. Deer](https://www.inaturalist.org/observations/155684917) | 6 + M | 6 | 4 | 4 |
+| [11. Cat](https://www.inaturalist.org/observations/347800273) | 6 + M | 6 | 6 | 4 |
+| [18. Dog](https://www.inaturalist.org/observations/150579446) | 6 + M | 6 | 3 | 3 |
+
+The horse changes from a correct prediction at 800/s to deer at 950/s. The dog is
+correct at both rates. For a larger sample, open [contest.html](contest.html) or
+[run your own photos](#run-the-simulated-chip-on-your-own-photos). The [photo study](photo-study.md)
+covers a separate evaluation of unfamiliar photos.
+
 ## How it works
 
-The network has six convolution layers and can answer at four points.
+The network has six convolutional layers. It can predict after layers 3, 4 and 6.
+A second pass over a mirrored copy provides a fourth processing option.
 
 | Exit | Work done | Cycles | Time at 125 MHz |
 |---|---|---:|---:|
